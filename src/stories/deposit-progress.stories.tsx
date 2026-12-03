@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DepositTimeline, DepositTimelineStep } from '@/components/deposit-timeline'
 
-const meta: Meta = { title: 'Cashier/Payment components/Deposit timeline' }
+const meta: Meta = { title: 'Components/Deposit Timeline' }
 export default meta
 type Story = StoryObj
 

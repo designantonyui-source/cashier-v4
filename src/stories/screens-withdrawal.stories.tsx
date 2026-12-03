@@ -3,7 +3,7 @@ import { useState, type ComponentProps } from "react";
 import App from "@/App";
 import { bankDepositTransaction, depositTransaction, withdrawalTransaction } from "./cashier-fixtures";
 
-const meta = { title: "Cashier/Screens/Withdrawal", component: App, render: (args) => <App key={JSON.stringify(args)} {...args} />, parameters: { layout: "fullscreen" } } satisfies Meta<typeof App>;
+const meta = { title: "Flows/Withdrawal", component: App, render: (args) => <App key={JSON.stringify(args)} {...args} />, parameters: { layout: "fullscreen" } } satisfies Meta<typeof App>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

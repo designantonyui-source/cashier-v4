@@ -14,7 +14,6 @@ import {
   Loader2,
   Lock,
   MessageCircleQuestionMark,
-  ShieldCheck,
   X,
   type LucideIcon,
 } from "lucide-react"
@@ -63,7 +62,7 @@ export function CashierSurface({
         aria-label={label}
         style={showGlow ? { backgroundImage: "var(--surface-glow)" } : undefined}
         className={cn(
-          "relative flex h-[760px] w-full max-w-[420px] flex-col overflow-hidden rounded-[24px] border border-hairline bg-background bg-no-repeat text-foreground shadow-[var(--surface-shadow)]",
+          "relative flex h-[760px] w-full max-w-[420px] flex-col overflow-hidden rounded-sheet bg-background bg-no-repeat text-foreground shadow-[var(--surface-shadow)] dark:ring-1 dark:ring-hairline",
           className,
         )}
       >
@@ -87,7 +86,7 @@ export function CashierShell({
         className,
       )}
     >
-      <CashierSurface className="h-svh rounded-none border-0 sm:h-[780px] sm:max-h-[calc(100svh-48px)] sm:rounded-[24px] sm:border">
+      <CashierSurface className="h-svh rounded-none ring-0 sm:h-[780px] sm:max-h-[calc(100svh-48px)] sm:rounded-sheet dark:sm:ring-1 dark:sm:ring-hairline">
         {children}
       </CashierSurface>
     </div>
@@ -105,7 +104,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--header-btn-bg,var(--surface-2))] text-foreground ring-1 ring-hairline backdrop-blur-sm transition-[background-color,transform] duration-150 hover:bg-[var(--header-btn-bg-hover,var(--surface-3))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-40",
+        "relative flex size-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-transparent text-foreground/80 transition-[background-color,border-color,color,transform] duration-150 before:absolute before:-inset-1 before:content-[''] hover:border-hairline-strong hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-40 [&_svg]:stroke-[1.65]",
         className,
       )}
       {...props}
@@ -159,7 +158,7 @@ export function CashierHeader({
           {leading}
           {!closeOnRight && onClose ? (
             <IconButton label="Close" onClick={onClose}>
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-[15px]" aria-hidden="true" />
             </IconButton>
           ) : null}
         </div>
@@ -167,7 +166,7 @@ export function CashierHeader({
         <span className="size-9 shrink-0" aria-hidden="true" />
       )}
       <div className="pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-6.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
-        <h1 className="max-w-full truncate text-[16px] font-semibold leading-5 tracking-[-0.01em]">
+        <h1 className="type-headline max-w-full truncate">
           {title}
         </h1>
         {subtitle ? (
@@ -181,7 +180,7 @@ export function CashierHeader({
           {trailing}
           {closeOnRight && onClose ? (
             <IconButton label="Close" onClick={onClose}>
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-[15px]" aria-hidden="true" />
             </IconButton>
           ) : null}
         </div>
@@ -286,9 +285,9 @@ export function CashierSheet({
         )}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-[20px] font-semibold leading-6 tracking-[-0.01em]">{title}</h2>
+          <h2 className="type-title">{title}</h2>
           <IconButton label={`Close ${title}`} onClick={onClose}>
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-[15px]" aria-hidden="true" />
           </IconButton>
         </div>
         {children}
@@ -305,21 +304,21 @@ export function CashierSheet({
 /* -------------------------------------------------------------------------- */
 
 const actionButtonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45",
+  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-button,999px)] transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
         primary:
-          "bg-[var(--button-bg-primary)] text-[var(--button-text-primary)] shadow-[var(--shadow-soft)] hover:bg-[var(--button-bg-primary-hover)] active:bg-[var(--button-bg-primary-hover)] disabled:bg-surface-3 disabled:text-muted-foreground disabled:shadow-none disabled:opacity-100",
+          "bg-[var(--button-bg-primary)] font-semibold tracking-[-0.01em] text-[var(--button-text-primary)] shadow-[var(--button-shadow-primary,0_2px_8px_rgba(124,58,237,0.2))] hover:bg-[var(--button-bg-primary-hover)] active:bg-[var(--button-bg-primary-hover)] disabled:bg-surface-3 disabled:text-muted-foreground disabled:shadow-none disabled:opacity-100",
         secondary:
-          "bg-[var(--button-bg-secondary)] text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary-hover)]",
-        ghost: "bg-transparent text-foreground hover:bg-surface-2",
-        danger: "bg-danger-surface text-danger hover:bg-danger/20",
+          "bg-[var(--button-bg-secondary)] font-medium tracking-[-0.01em] text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary-hover)]",
+        ghost: "bg-transparent font-medium tracking-[-0.01em] text-foreground hover:bg-surface-2",
+        danger: "bg-danger-surface font-semibold tracking-[-0.01em] text-danger hover:bg-danger/20",
       },
       size: {
-        lg: "h-[52px] px-6 text-[16px] leading-5",
-        md: "h-12 px-5 text-[15px] leading-5",
-        sm: "h-10 px-4 text-[13px] leading-[18px]",
+        lg: "h-[52px] px-6 text-[14.5px] leading-5",
+        md: "h-12 px-5 text-[14.5px] leading-5",
+        sm: "h-10 px-4 text-[13px] leading-4",
       },
       fullWidth: {
         true: "w-full",
@@ -405,9 +404,175 @@ export function SupportButton({
   )
 }
 
+/**
+ * Brand-compliant Apple Pay & Google Pay express checkout buttons.
+ * Uses solid black in Light mode and solid white in Dark mode per Apple Pay HIG
+ * and Google Pay brand guidelines, while matching the cashier's 52px pill shape.
+ */
+export function ExpressPayButton({
+  provider,
+  disabled,
+  className,
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  provider: "applepay" | "googlepay"
+}) {
+  const isApple = provider === "applepay"
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={isApple ? "Pay with Apple Pay" : "Pay with Google Pay"}
+      className={cn(
+        "inline-flex h-[52px] w-full items-center justify-center gap-1.5 rounded-full px-5 font-medium transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985]",
+        "bg-[#000000] text-[#FFFFFF] shadow-[var(--shadow-soft)] hover:bg-[#1A1A1A] active:bg-[#1A1A1A]",
+        "dark:bg-[#FFFFFF] dark:text-[#000000] dark:hover:bg-[#EAEAEA] dark:active:bg-[#EAEAEA]",
+        "disabled:pointer-events-none disabled:bg-surface-3 disabled:text-muted-foreground disabled:shadow-none disabled:dark:bg-surface-3 disabled:dark:text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {isApple ? (
+        <span className="inline-flex items-center gap-[5px] text-[17px] leading-none tracking-[-0.02em]">
+          <span className="font-normal">Pay with</span>
+          <span className="inline-flex items-center gap-[2px] font-semibold">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 14 17"
+              className="-mt-[2px] h-[16px] w-[13px] fill-current"
+            >
+              <path d="M11.67 9.02c-.02-1.88 1.54-2.79 1.61-2.83-.88-1.29-2.25-1.46-2.73-1.48-1.15-.12-2.27.69-2.86.69-.59 0-1.49-.67-2.46-.65-1.25.02-2.41.74-3.06 1.87-1.32 2.29-.34 5.66.93 7.51.63.91 1.37 1.92 2.34 1.88.94-.04 1.3-.6 2.44-.6 1.13 0 1.46.6 2.45.58 1.02-.02 1.66-.92 2.27-1.83.72-1.05 1.01-2.08 1.03-2.13-.02-.01-1.95-.75-1.96-3.01ZM9.8 3.47c.52-.63.87-1.5.77-2.38-.75.03-1.66.5-2.19 1.13-.47.55-.89 1.44-.78 2.29.84.07 1.69-.42 2.2-1.04Z" />
+            </svg>
+            <span>Pay</span>
+          </span>
+        </span>
+      ) : (
+        <span className="inline-flex items-center gap-[6px] text-[16px] leading-none tracking-[-0.01em]">
+          <span className="font-normal">Pay with</span>
+          <span className="inline-flex items-center gap-[3px] font-semibold">
+            <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[17px]">
+              <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z" />
+              <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18Z" />
+              <path fill="#FBBC05" d="M3.96 10.71A5.41 5.41 0 0 1 3.68 9c0-.59.1-1.17.28-1.71V4.96H.96a9 9 0 0 0 0 8.08l3-2.33Z" />
+              <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58Z" />
+            </svg>
+            <span>Pay</span>
+          </span>
+        </span>
+      )}
+    </button>
+  )
+}
+
 /* -------------------------------------------------------------------------- */
-/* Amount entry                                                               */
+/* Amount entry and money anatomy                                             */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Splits a formatted money string into sign, currency prefix, whole digits,
+ * fractional digits, and trailing currency code so every money surface shares
+ * one disciplined hierarchy (whole > decimal > code) and uses a true minus `−`.
+ */
+function parseMoneyParts(raw: string) {
+  const trimmed = raw.trim()
+  const match = /^([+\-\u2212]?)([^\d+\-\u2212]*)([\d\s\u00a0\u202f]+(?:[.,]\d+)?)([^\d]*)$/.exec(trimmed)
+  if (!match) return null
+
+  const [, rawSign = "", rawPrefix = "", numeric = "", rawSuffix = ""] = match
+  const sign = rawSign === "-" ? "\u2212" : rawSign
+  const prefix = rawPrefix.trim()
+  const suffix = rawSuffix.trim()
+
+  // Split integer vs decimal at the final `,` or `.` when 1–2 fractional digits follow
+  const decMatch = /^([\d\s\u00a0\u202f]+)([.,]\d{1,4})$/.exec(numeric.trim())
+  const whole = decMatch ? decMatch[1] : numeric.trim()
+  const fraction = decMatch ? decMatch[2] : ""
+
+  return { sign, prefix, whole, fraction, suffix }
+}
+
+export function MoneyText({
+  value,
+  size = "card",
+  muted = false,
+  inheritColor = false,
+  quietDecimals,
+  className,
+}: {
+  value: string
+  size?: "xl" | "hero" | "card" | "inline"
+  muted?: boolean
+  /** Keeps sign, whole, decimal, and suffix inheriting the parent color (e.g. green deposit / struck-through failed). */
+  inheritColor?: boolean
+  quietDecimals?: boolean
+  className?: string
+}) {
+  const parts = parseMoneyParts(value)
+  const softenDecimals = quietDecimals ?? (size === "xl" || size === "hero")
+
+  const sizeClass =
+    size === "xl"
+      ? "type-money-xl"
+      : size === "hero"
+        ? "type-money-lg"
+        : size === "card"
+          ? "text-[15px] leading-5 tracking-[-0.015em] font-semibold tabular-nums"
+          : "text-[14px] leading-5 tracking-[-0.01em] font-semibold tabular-nums"
+
+  const toneClass = muted ? "text-text-tertiary" : inheritColor ? "" : "text-foreground"
+
+  if (!parts) {
+    return <span className={cn(sizeClass, toneClass, className)}>{value}</span>
+  }
+
+  const decimalClass =
+    muted
+      ? ""
+      : softenDecimals
+        ? size === "hero"
+          ? inheritColor
+            ? "text-[24px] font-medium tracking-[-0.02em] opacity-65"
+            : "text-[24px] font-medium tracking-[-0.02em] text-text-tertiary"
+          : inheritColor
+            ? "text-[0.72em] font-medium opacity-65"
+            : "text-[0.72em] font-medium text-text-tertiary"
+        : ""
+
+  const currencyScale =
+    size === "xl"
+      ? "text-[0.52em] tracking-[-0.01em]"
+      : size === "hero"
+        ? "text-[24px] tracking-[-0.02em]"
+        : size === "card"
+          ? "text-[0.84em] tracking-[0.01em]"
+          : "text-[0.88em] tracking-[0.01em]"
+
+  const currencyTone = muted
+    ? "text-text-tertiary"
+    : inheritColor
+      ? "opacity-70"
+      : size === "hero" || size === "xl"
+        ? "text-text-tertiary"
+        : "text-muted-foreground"
+
+  return (
+    <span className={cn("inline-flex items-baseline whitespace-nowrap", sizeClass, toneClass, className)}>
+      {parts.sign ? <span className="mr-[0.04em]">{parts.sign}</span> : null}
+      {parts.prefix ? (
+        <span className={cn("mr-[0.08em] font-medium", currencyScale, currencyTone)}>
+          {parts.prefix}
+        </span>
+      ) : null}
+      <span>{parts.whole}</span>
+      {parts.fraction ? <span className={decimalClass}>{parts.fraction}</span> : null}
+      {parts.suffix ? (
+        <span className={cn(size === "hero" ? "ml-[0.18em]" : "ml-[0.2em]", "font-medium", currencyScale, currencyTone)}>
+          {parts.suffix}
+        </span>
+      ) : null}
+    </span>
+  )
+}
 
 export function AmountDisplay({
   value,
@@ -425,11 +590,6 @@ export function AmountDisplay({
   subline?: ReactNode
   className?: string
 }) {
-  // Split the formatted value into the numeric part (accent) and the
-  // currency affix (muted): "50 PLN" → "50" + " PLN", "$50.00" → "$" + "50.00".
-  const match = /^([^\d]*)([\d\s.,\u00a0\u202f]+)([^\d]*)$/.exec(value)
-  const [, prefix = "", digits = value, suffix = ""] = match ?? []
-  const digitTone = muted ? "text-text-tertiary" : "bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
   // Interactive displays (with an input overlay) get a padded, large-radius
   // container so the keyboard-focus ring clears the display glyphs instead
   // of cutting through them. Read-only receipt displays stay unpadded.
@@ -438,27 +598,15 @@ export function AmountDisplay({
       className={cn(
         "relative min-w-0",
         input &&
-          "rounded-[20px] px-4 py-3 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-4 focus-within:ring-offset-background",
+          "rounded-control px-4 py-3 ring-1 ring-hairline focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-4 focus-within:ring-offset-background",
         className,
       )}
     >
-      <p
-        aria-live="polite"
-        aria-atomic="true"
-        className="font-display text-[clamp(48px,14vw,64px)] leading-[0.94] tracking-[-0.03em] tabular-nums"
-      >
-        {match ? (
-          <>
-            {prefix && <span className="text-text-tertiary">{prefix}</span>}
-            <span className={digitTone}>{digits}</span>
-            {suffix && <span className="text-text-tertiary">{suffix}</span>}
-          </>
-        ) : (
-          <span className={digitTone}>{value}</span>
-        )}
+      <p aria-live="polite" aria-atomic="true">
+        <MoneyText value={value} size="xl" muted={muted} />
       </p>
       {subline ? (
-        <p className="mt-1.5 text-[12px] leading-4 text-muted-foreground">{subline}</p>
+        <p className="type-caption mt-1.5 text-muted-foreground">{subline}</p>
       ) : null}
       <span className="sr-only">{label}</span>
       {input}
@@ -494,7 +642,7 @@ export function AmountKeypad({
             aria-label="Delete last digit"
             disabled={disabled}
             onClick={onBackspace}
-            className="flex h-14 items-center justify-center rounded-[20px] text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-14 items-center justify-center rounded-control text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
           >
             <Delete className="size-6" aria-hidden="true" />
           </button>
@@ -505,7 +653,7 @@ export function AmountKeypad({
             aria-label={key === "." ? "Decimal separator" : key}
             disabled={disabled}
             onClick={() => (key === "." ? onDecimal() : onDigit(key))}
-            className="flex h-14 items-center justify-center rounded-[20px] text-[26px] font-normal tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-14 items-center justify-center rounded-control text-[24px] font-[var(--weight-medium)] tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
           >
             {key === "." ? decimalLabel : key}
           </button>
@@ -548,10 +696,10 @@ export function CurrencyAmountField({
         onChange={(event) =>
           onChange(normalizeAmountInput(event.target.value, locale, currencyExponent(currency)))
         }
-        inputClassName="pr-14 tabular-nums"
+        inputClassName="h-[60px] pr-16 pt-5 text-[22px] font-[var(--weight-semibold)] leading-7 tracking-[-0.02em] tabular-nums"
       />
       <span
-        className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[12px] font-medium text-muted-foreground"
+        className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[13px] font-[var(--weight-medium)] tracking-[0.04em] text-muted-foreground"
         aria-hidden="true"
       >
         {currency}
@@ -589,12 +737,12 @@ export function QuickAmounts({
           aria-pressed={value === amount}
           onClick={() => onSelect(amount)}
           className={cn(
-            "h-9 min-w-0 flex-1 truncate rounded-full px-2.5 text-[13px] font-medium tabular-nums transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
+            "h-11 min-w-0 flex-1 truncate rounded-[var(--radius-button,999px)] px-3 text-[14px] leading-5 tabular-nums transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
             value === amount
-              ? "bg-accent-soft text-foreground ring-1 ring-primary/70"
+              ? "border border-primary bg-accent-soft font-[var(--weight-semibold)] text-primary"
               : surface === "card"
-                ? "bg-surface-3 text-foreground ring-1 ring-hairline hover:bg-surface-1"
-                : "bg-surface-2 text-foreground hover:bg-surface-3",
+                ? "border border-[#E2E5EC] bg-white font-[var(--weight-medium)] text-foreground hover:border-[#D4D8E2] hover:bg-surface-2 dark:border-hairline-strong dark:bg-surface-1 dark:text-foreground dark:hover:bg-surface-3"
+                : "border border-[#E2E5EC] bg-white font-[var(--weight-medium)] text-foreground hover:bg-surface-2 dark:border-hairline dark:bg-surface-2 dark:text-foreground dark:hover:bg-surface-3",
           )}
         >
           {format(amount)}
@@ -637,8 +785,8 @@ export function OptionCard({
           {icon}
         </span>
         <span className="min-w-0">
-          <span className="block text-[17px] font-semibold leading-6">{title}</span>
-          <span className="mt-1 block text-[15px] leading-5 text-muted-foreground">
+          <span className="type-headline block">{title}</span>
+          <span className="type-subhead mt-1 block text-muted-foreground">
             {description}
           </span>
         </span>
@@ -659,8 +807,8 @@ export function OptionCard({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-semibold leading-6">{title}</span>
-        <span className="mt-1 block text-[15px] leading-5 text-muted-foreground">{description}</span>
+        <span className="type-body-medium block">{title}</span>
+        <span className="type-subhead mt-0.5 block text-muted-foreground">{description}</span>
       </span>
       <ChevronRight
         className="size-5 shrink-0 text-text-tertiary transition-transform duration-150 group-hover:translate-x-0.5"
@@ -692,13 +840,15 @@ export function BalanceCard({
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] leading-4 text-muted-foreground">{label}</p>
-        <p className="mt-1 text-[22px] font-semibold leading-7 tracking-[-0.01em] tabular-nums">{value}</p>
+        <p className="mt-1">
+          <MoneyText value={value} size="hero" className="text-[24px] leading-7" />
+        </p>
       </div>
       {action && onAction ? (
         <button
           type="button"
           onClick={onAction}
-          className="h-9 shrink-0 rounded-full bg-[var(--button-bg-primary)] px-4 text-[14px] font-semibold text-[var(--button-text-primary)] transition-colors hover:bg-[var(--button-bg-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
+          className="h-9 shrink-0 rounded-full bg-[var(--button-bg-primary)] px-4 text-[14px] font-[var(--weight-semibold)] tracking-[-0.01em] text-[var(--button-text-primary)] transition-colors hover:bg-[var(--button-bg-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
         >
           {action}
         </button>
@@ -725,7 +875,7 @@ export function MethodTrigger({
         className,
       )}
     >
-      <span className="text-[17px] font-medium">{name}</span>
+      <span className="type-body-medium">{name}</span>
       <ChevronDown className="size-5 text-text-tertiary" aria-hidden="true" />
     </button>
   )
@@ -775,7 +925,7 @@ export function MethodGroup({
       aria-label={label}
       onKeyDown={moveSelection}
       className={cn(
-        "method-inset-group overflow-hidden rounded-card bg-surface-2 ring-1 ring-hairline",
+        "method-inset-group overflow-hidden rounded-card border border-[#ECEEF2] bg-white shadow-none dark:border-hairline dark:bg-surface-2",
         className,
       )}
     >
@@ -793,7 +943,7 @@ export function SelectionIndicator({
   shape?: "circle" | "square"
   className?: string
 }) {
-  const radius = shape === "circle" ? "rounded-full" : "rounded-[8px]"
+  const radius = shape === "circle" ? "rounded-full" : "rounded-chip"
   return selected ? (
     <span
       className={cn(
@@ -904,7 +1054,7 @@ export function Switch({
       }}
       className={cn(
         "relative h-7 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 disabled:pointer-events-none disabled:opacity-45",
-        checked ? "bg-primary" : "bg-surface-3 ring-1 ring-hairline-strong",
+        checked ? "bg-primary" : "bg-[#E4E4E7] dark:bg-surface-3 dark:ring-1 dark:ring-hairline-strong",
         className,
       )}
       {...props}
@@ -946,8 +1096,8 @@ export function MethodRow({
       tabIndex={variant === "select" ? (selected ? 0 : -1) : undefined}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-2.5 text-left ring-1 ring-hairline [.method-inset-group>&]:ring-0 transition-[background-color,transform] duration-150 hover:bg-surface-3/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.method-inset-group>&]:focus-visible:ring-inset active:scale-[0.99] active:bg-surface-3",
-        variant === "select" && selected && "bg-surface-3/50",
+        "group flex w-full items-center gap-3 rounded-card border border-[#ECEEF2] bg-white px-4 py-3 text-left [.method-inset-group>&]:rounded-none [.method-inset-group>&]:border-0 transition-[background-color,transform] duration-150 hover:bg-[#FAF8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.method-inset-group>&]:focus-visible:ring-inset active:scale-[0.99] active:bg-[#F3F0FF] dark:border-hairline dark:bg-surface-2 dark:hover:bg-surface-3/60 dark:active:bg-surface-3",
+        variant === "select" && selected && "bg-[#FAF8FF] dark:bg-surface-3/50",
         className,
       )}
     >
@@ -955,15 +1105,18 @@ export function MethodRow({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium leading-5">{title}</span>
+        <span className="type-body-medium block text-foreground">{title}</span>
         {description ? (
-          <span className="mt-0.5 block text-[12px] font-normal leading-4 text-muted-foreground">{description}</span>
+          <span className="type-subtitle mt-0.5 block">{description}</span>
         ) : null}
       </span>
       {variant === "select" ? (
         <SelectionIndicator selected={selected} />
       ) : (
-        <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+        <ChevronRight
+          className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary"
+          aria-hidden="true"
+        />
       )}
     </button>
   )
@@ -993,7 +1146,7 @@ export function PaymentChip({
   return (
     <span
       className={cn(
-        "flex h-8 w-[50px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white px-1.5 ring-1 ring-black/5",
+        "flex h-8 w-[50px] shrink-0 items-center justify-center overflow-hidden rounded-chip border border-[#ECEEF2] bg-white px-1.5",
         className,
       )}
       aria-hidden="true"
@@ -1024,8 +1177,8 @@ function SheetOptionVisual({ option }: { option: SheetPickerOption }) {
   if (option.badgeText) {
     return (
       <span
-        className="flex size-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
-        style={{ backgroundColor: option.badgeColor ?? "#7c3aed" }}
+        className="type-micro flex size-8 shrink-0 items-center justify-center rounded-full text-white"
+        style={{ backgroundColor: option.badgeColor ?? "var(--primary)" }}
         aria-hidden="true"
       >
         {option.badgeText}
@@ -1068,7 +1221,9 @@ export function SheetPickerField({
 }) {
   const [open, setOpen] = useState(false)
   const selected = options.find((option) => option.value === value)
-  const previewOptions = selected ? [] : options.filter((option) => option.iconSrc).slice(0, 3)
+  const iconOptions = options.filter((option) => option.iconSrc)
+  const previewOptions = selected ? [] : iconOptions.slice(0, 3)
+  const remainingCount = selected ? 0 : Math.max(0, options.length - previewOptions.length)
 
   return (
     <>
@@ -1081,8 +1236,8 @@ export function SheetPickerField({
         aria-describedby={describedBy}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex min-h-14 w-full items-center justify-between gap-3 rounded-[18px] bg-surface-3 px-4 py-2.5 text-left ring-1 ring-hairline transition-[background-color,box-shadow,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]",
-          error && "ring-danger/60 focus-visible:ring-danger/60",
+          "flex min-h-14 w-full items-center justify-between gap-3 rounded-control border border-[#E2E5EC] bg-white px-4 py-3 text-left transition-[border-color,background-color,box-shadow,transform] duration-150 hover:border-[#D4D8E2] hover:bg-surface-2/60 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/20 active:scale-[0.99] dark:border-hairline-strong dark:bg-surface-1 dark:hover:bg-surface-3/60 dark:focus-visible:border-primary dark:focus-visible:ring-ring/25",
+          error && "border-danger/70 focus-visible:border-danger focus-visible:ring-danger/15",
           className,
         )}
       >
@@ -1091,25 +1246,30 @@ export function SheetPickerField({
           <span className="grid min-w-0">
             {selected ? (
               <>
-                <span className="text-[11px] font-medium leading-3.5 text-muted-foreground">{label}</span>
-                <span className="mt-0.5 truncate text-[15px] font-medium leading-5 text-foreground">{selected.label}</span>
+                <span className="type-micro text-muted-foreground">{label}</span>
+                <span className="type-body-medium mt-0.5 truncate text-foreground">{selected.label}</span>
               </>
             ) : (
-              <span className="truncate text-[15px] text-muted-foreground">{placeholder}</span>
+              <span className="type-body truncate text-muted-foreground">{placeholder}</span>
             )}
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-2.5">
+        <span className="flex shrink-0 items-center gap-2">
           {previewOptions.length > 0 ? (
-            <span className="flex items-center -space-x-1" aria-hidden="true">
+            <span className="flex items-center -space-x-1.5" aria-hidden="true">
               {previewOptions.map((option) => (
                 <span
                   key={option.value}
-                  className="flex size-7 items-center justify-center overflow-hidden rounded-full bg-white p-1 ring-2 ring-surface-3"
+                  className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E2E5EC] bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-2 ring-white dark:border-white/15 dark:ring-surface-1"
                 >
                   <img src={option.iconSrc} alt="" className="max-h-full max-w-full object-contain" />
                 </span>
               ))}
+              {remainingCount > 0 ? (
+                <span className="type-micro inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-[#E2E5EC] bg-[#F5F6FA] text-[10.5px] font-semibold text-[#5A6072] ring-2 ring-white dark:border-white/15 dark:bg-surface-3 dark:text-muted-foreground dark:ring-surface-1">
+                  +{remainingCount}
+                </span>
+              ) : null}
             </span>
           ) : null}
           <ChevronRight className="size-4 text-text-tertiary" aria-hidden="true" />
@@ -1158,8 +1318,8 @@ export function SummaryList({
       <dl
         className={cn(
           variant === "receipt"
-            ? "mt-2.5 px-1.5 pb-0.5 pt-1"
-            : "rounded-card bg-surface-2 px-4 py-1.5 ring-1 ring-hairline",
+            ? "grid rounded-[16px] border border-[#ECEEF2] bg-white px-4 py-[14px] shadow-none dark:border-hairline dark:bg-surface-2"
+            : "rounded-card bg-surface-2 px-4 py-2 ring-1 ring-hairline",
           className,
         )}
       >
@@ -1193,29 +1353,26 @@ export function SummaryRow({
     <div
       className={cn(
         "flex items-center justify-between gap-4",
-        emphasis
-          ? "mt-1 border-t border-hairline pb-2 pt-3"
-          : isReceipt
-            ? "py-1.5"
+        isReceipt
+          ? emphasis
+            ? "mt-[10px] border-t border-[#F1F3F5] pt-[10px] dark:border-hairline"
+            : "mt-2 first:mt-0"
+          : emphasis
+            ? "mt-1 border-t border-hairline pb-2 pt-3"
             : "py-2",
         className,
       )}
     >
       <dt
         className={cn(
-          "min-w-0 leading-5",
-          isReceipt
-            ? emphasis
-              ? "text-[14.5px] font-bold text-foreground"
-              : "text-[13.5px] font-normal text-muted-foreground"
-            : cn(
-                "text-[14px]",
-                emphasis ? "font-medium text-foreground" : "font-normal text-muted-foreground",
-              ),
+          "min-w-0",
+          emphasis
+            ? "type-body-medium text-foreground"
+            : "type-subtitle",
         )}
       >
         {label}
-        {detail ? <span className="mt-0.5 block text-[12px] leading-4 font-normal text-muted-foreground">{detail}</span> : null}
+        {detail ? <span className="type-caption mt-0.5 block">{detail}</span> : null}
       </dt>
       <dd
         className={cn(
@@ -1223,11 +1380,9 @@ export function SummaryRow({
           positive
             ? "font-semibold text-[var(--fee-free,var(--success))]"
             : "text-foreground",
-          isReceipt
-            ? emphasis
-              ? "text-[15.5px] font-bold"
-              : cn("text-[13.5px]", !positive && "font-medium")
-            : cn("text-[14px]", !positive && (emphasis ? "font-semibold" : "font-medium")),
+          emphasis
+            ? "text-[15px] font-semibold tracking-[-0.015em]"
+            : cn("text-[14px]", !positive && "font-medium tracking-[-0.005em]"),
           valueClassName,
         )}
       >
@@ -1272,9 +1427,9 @@ export function StatusToast({
         <Icon className="size-4" strokeWidth={2.5} aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-[15px] font-medium leading-5">{title}</p>
+        <p className="type-body-medium text-foreground">{title}</p>
         {description ? (
-          <p className="mt-1 text-[12px] leading-4 text-muted-foreground">{description}</p>
+          <p className="type-subtitle mt-0.5">{description}</p>
         ) : null}
       </div>
     </div>
@@ -1327,17 +1482,17 @@ export function StatusHeading({
           ref={headingRef}
           tabIndex={-1}
           aria-describedby={hasDescription ? descriptionId : undefined}
-          className="text-[20px] font-semibold leading-6 tracking-[-0.01em] outline-none"
+          className="type-title outline-none"
         >
           {title}
         </h2>
         {hasDescription ? (
           <div id={descriptionId} className="mx-auto mt-1.5 max-w-[30ch]">
             {emphasis ? (
-              <p className="text-[13px] font-medium leading-5 text-foreground">{emphasis}</p>
+              <p className="type-subhead-medium text-pretty text-foreground">{emphasis}</p>
             ) : null}
             {description ? (
-              <p className="text-[13px] leading-5 text-muted-foreground">{description}</p>
+              <p className="type-subhead text-pretty text-muted-foreground">{description}</p>
             ) : null}
           </div>
         ) : null}
@@ -1379,8 +1534,8 @@ export function InlineNotice({
         {icon ?? <Info className="size-5" aria-hidden="true" />}
       </span>
       <div className="min-w-0">
-        <p className="text-[15px] font-semibold leading-5">{title}</p>
-        {children ? <div className="mt-1 text-[12px] leading-4 text-muted-foreground">{children}</div> : null}
+        <p className="type-body-medium text-foreground">{title}</p>
+        {children ? <div className="type-subtitle mt-1">{children}</div> : null}
       </div>
     </div>
   )
@@ -1393,6 +1548,7 @@ export function InlineNotice({
  */
 export function EmptyState({
   icon,
+  bareIcon = false,
   title,
   description,
   detail,
@@ -1403,6 +1559,7 @@ export function EmptyState({
   className,
 }: {
   icon: ReactNode
+  bareIcon?: boolean
   title: string
   description: string
   /** Extra muted line under the description (e.g. min/max limits). */
@@ -1413,33 +1570,53 @@ export function EmptyState({
   actionVariant?: "primary" | "secondary"
   className?: string
 }) {
+  const heroAmbientGlow =
+    tone === "error"
+      ? "radial-gradient(220px 140px at 50% 62px, rgba(255, 92, 119, 0.15) 0%, rgba(225, 45, 78, 0.07) 45%, transparent 100%)"
+      : tone === "pending"
+        ? "radial-gradient(220px 140px at 50% 62px, rgba(255, 170, 51, 0.16) 0%, rgba(204, 109, 0, 0.07) 45%, transparent 100%)"
+        : "radial-gradient(220px 140px at 50% 62px, color-mix(in srgb, var(--primary) 16%, transparent) 0%, color-mix(in srgb, var(--primary) 6%, transparent) 48%, transparent 100%)"
+
   return (
     <div
       className={cn(
-        "grid place-items-center rounded-card bg-surface-2 px-6 py-8 text-center ring-1 ring-hairline",
+        "relative grid place-items-center overflow-hidden rounded-card bg-surface-2 px-6 py-8 text-center ring-1 ring-hairline",
         className,
       )}
     >
-      <span
-        className={cn(
-          "mb-4 flex size-12 items-center justify-center rounded-full ring-1 [&_svg]:size-6",
-          tone === "error"
-            ? "bg-danger-surface text-danger ring-danger/20"
-            : tone === "pending"
-              ? "bg-warning-surface text-warning ring-warning/20"
-              : "bg-accent-soft text-primary ring-primary/20",
-        )}
-      >
-        {icon}
-      </span>
-      <p className="text-[17px] font-semibold leading-6 tracking-[-0.01em]">{title}</p>
-      <p className="mt-1.5 max-w-[30ch] text-[14px] leading-5 text-muted-foreground">{description}</p>
-      {detail ? <p className="mt-1 text-[12px] leading-4 text-text-tertiary">{detail}</p> : null}
+      {bareIcon ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: heroAmbientGlow }}
+        />
+      ) : null}
+      {bareIcon ? (
+        <span className="relative z-[1] mb-3 flex items-center justify-center" aria-hidden="true">
+          {icon}
+        </span>
+      ) : (
+        <span
+          className={cn(
+            "mb-4 flex size-12 items-center justify-center rounded-full ring-1 [&_svg]:size-6",
+            tone === "error"
+              ? "bg-danger-surface text-danger ring-danger/20"
+              : tone === "pending"
+                ? "bg-warning-surface text-warning ring-warning/20"
+                : "bg-accent-soft text-primary ring-primary/20",
+          )}
+        >
+          {icon}
+        </span>
+      )}
+      <p className="type-title relative z-[1]">{title}</p>
+      <p className="type-subtitle relative z-[1] mt-1.5 max-w-[30ch] text-pretty">{description}</p>
+      {detail ? <p className="type-caption relative z-[1] mt-1 text-text-tertiary">{detail}</p> : null}
       {action && onAction ? (
         <ActionButton
           variant={actionVariant}
           size="md"
-          className="mt-6"
+          className="relative z-[1] mt-6"
           onClick={onAction}
         >
           {action}
@@ -1522,33 +1699,42 @@ export function CashierComplianceFooter({
   onResponsiblePlay?: () => void
   className?: string
 }) {
+  void plLicensed
   return (
     <footer
       aria-label="Regulatory and responsible play information"
       className={cn(
-        "flex shrink-0 items-center justify-between gap-3 border-t border-hairline bg-background/85 px-5 py-3.5 text-[12px] leading-4 text-muted-foreground backdrop-blur-xl",
+        "type-caption relative flex shrink-0 items-center justify-between gap-3 bg-background px-5 py-3.5",
         className,
       )}
     >
-      <span className="inline-flex items-center gap-2">
-        <span className="inline-flex h-[22px] items-center rounded-[6px] bg-surface-2 px-1.5 text-[11px] font-semibold tracking-[-0.01em] text-foreground/85 ring-1 ring-hairline">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-background via-background/75 to-transparent"
+      />
+      <span className="inline-flex items-center gap-2.5">
+        <span className="inline-flex h-6 items-center justify-center rounded-badge border border-hairline bg-surface-1 px-1.5 text-[11px] font-semibold leading-none text-foreground dark:bg-surface-2">
           18+
         </span>
         {onResponsiblePlay ? (
           <button
             type="button"
             onClick={onResponsiblePlay}
-            className="rounded transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center gap-0.5 rounded font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Play responsibly
+            <span>Play limits</span>
+            <ChevronRight className="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
           </button>
         ) : (
-          <span>Play responsibly</span>
+          <span className="inline-flex items-center gap-0.5 font-medium text-muted-foreground">
+            <span>Play limits</span>
+            <ChevronRight className="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
+          </span>
         )}
       </span>
-      <span className="inline-flex items-center gap-1.5">
-        <ShieldCheck className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
-        <span>{plLicensed ? "Licensed by MF (PL)" : "Encrypted & regulated"}</span>
+      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+        <Lock className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+        <span>PCI-DSS Secured</span>
       </span>
     </footer>
   )

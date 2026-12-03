@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ArrowLeft, ChevronDown, ChevronRight, Copy, CreditCard, Info, Landmark, ReceiptText, Wallet, X } from "lucide-react"
+import { ArrowLeft, ChevronDown, ChevronRight, Copy, CreditCard, Info, Landmark, Wallet, X } from "lucide-react"
+import { HistoryGlassMark, WalletBadgeMark } from "@/components/cashier-ds/payment-icons"
 import { useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
@@ -15,11 +16,13 @@ import {
   CashierSurface,
   CurrencyAmountField,
   EmptyState,
+  ExpressPayButton,
   HeaderBalanceSubtitle,
   InlineNotice,
   MethodGroup,
   MethodRow,
   MethodTrigger,
+  MoneyText,
   OptionCard,
   PaymentChip,
   QuickAmounts,
@@ -32,13 +35,13 @@ import {
 } from "@/components/cashier-ds/primitives"
 
 const meta: Meta = {
-  title: "Cashier/Design system",
+  title: "Design System/Foundations",
   parameters: {
     layout: "fullscreen",
     docs: {
       description: {
         component:
-          "A cashier system derived from Phantom iOS. Dark canvas, one lavender action, a serif money display, quiet surfaces, and bottom sheets. The widget uses these tokens and shared primitives.",
+          "A cashier system on Onest Variable and IBM Plex Mono. Dark OLED and light paper surfaces, optical weight compensation, disciplined money hierarchy, quiet section labels, and bottom sheets.",
       },
     },
   },
@@ -90,9 +93,9 @@ const colours = [
   { name: "Surface 2", token: "surface-2", hex: "#1E1E2E", note: "Cards, method rows" },
   { name: "Surface 3", token: "surface-3", hex: "#2A2A3E", note: "Hover, pressed" },
   { name: "Primary", token: "primary", hex: "#8B5CF6", note: "One action per screen" },
-  { name: "Success", token: "success", hex: "#34D399", note: "Completed, credited" },
-  { name: "Warning", token: "warning", hex: "#FBBF24", note: "Pending, delayed" },
-  { name: "Danger", token: "danger", hex: "#FB7185", note: "Failed, declined" },
+  { name: "Success", token: "success", hex: "#55C776", note: "Completed, credited" },
+  { name: "Warning", token: "warning", hex: "#FFAA33", note: "Pending, delayed" },
+  { name: "Danger", token: "danger", hex: "#FF5C77", note: "Failed, declined" },
   { name: "Text", token: "foreground", hex: "#F0F0FA", note: "Primary copy and money" },
   { name: "Text secondary", token: "muted-foreground", hex: "#9B9BB4", note: "Labels, support" },
   { name: "Text tertiary", token: "text-tertiary", hex: "#6E6E8A", note: "Chevrons, hints" },
@@ -137,8 +140,8 @@ export const Colour: Story = {
             <li>Secondary text on canvas — 7.52:1</li>
             <li>Primary on canvas — 8.97:1</li>
             <li>Canvas text on primary — 8.45:1</li>
-            <li>Success on canvas — 10.98:1</li>
-            <li>Danger on canvas — 7.54:1</li>
+            <li>Success on canvas — 9.21:1</li>
+            <li>Danger on canvas — 6.61:1</li>
           </ul>
         </Specimen>
       </Section>
@@ -151,61 +154,77 @@ export const Typography: Story = {
     <Page>
       <Section
         title="Typography"
-        description="A high-contrast serif carries the amount; Inter carries the interface. The display face is an open-source stand-in for Phantom's money face — license the brand face if exact fidelity is required."
+        description="Switzer carries the interface and money amounts with calm weights, tight tracking, and a unified zinc ink palette (#18181B / #71717A / #A1A1AA). IBM Plex Mono with slashed zeros carries transaction IDs, IBANs, PESEL, and crypto addresses."
       >
-        <Specimen className="grid gap-8">
+        <Specimen className="grid gap-7">
           <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Display · Inter · clamp(48–64px) / 0.94 / -0.03em
+            <p className="type-caption mb-2 text-muted-foreground">
+              Display Money (.type-money-xl) · Onest Variable · clamp(42–56px) / 1.0 / -0.03em
             </p>
-            <p className="font-display text-[clamp(48px,10vw,64px)] leading-[0.94] tracking-[-0.03em] tabular-nums">
-              $1,250.00
+            <MoneyText value="1 250,00 PLN" size="xl" />
+          </div>
+          <div>
+            <p className="type-caption mb-2 text-muted-foreground">
+              Hero Balance (.type-money-lg) · Onest Variable · 34px / 1.1 / -0.03em
+            </p>
+            <MoneyText value="700,00 PLN" size="hero" />
+          </div>
+          <div>
+            <p className="type-caption mb-2 text-muted-foreground">
+              Title (.type-title) · Onest Variable · 20px / 26px / -0.02em
+            </p>
+            <p className="type-title">Deposit pending</p>
+          </div>
+          <div>
+            <p className="type-caption mb-2 text-muted-foreground">
+              Headline (.type-headline) · Onest Variable · 16px / 22px / -0.015em
+            </p>
+            <p className="type-headline">Payment methods</p>
+          </div>
+          <div>
+            <p className="type-caption mb-2 text-muted-foreground">
+              Body / Row Title (.type-body-medium & .type-body) · Onest Variable · 15px / 20px
+            </p>
+            <p className="type-body-medium">BLIK · Instant bank transfer</p>
+            <p className="type-body mt-1 max-w-lg text-muted-foreground">
+              Add cash with a card or bank transfer. Your balance updates as soon as the payment is confirmed.
             </p>
           </div>
           <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Title · Inter 600 · 22px / 28px
+            <p className="type-caption mb-2 text-muted-foreground">
+              UI Secondary (.type-subhead) · Onest Variable · 14px / 20px
             </p>
-            <p className="text-[22px] font-semibold leading-7 tracking-[-0.01em]">Add funds</p>
-          </div>
-          <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Headline · Inter 600 · 17px / 22px
-            </p>
-            <p className="text-[17px] font-semibold leading-6">Payment methods</p>
-          </div>
-          <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Body · Inter 400 · 17px / 24px
-            </p>
-            <p className="max-w-lg text-[17px] leading-6">
-              Add cash with a card or bank transfer. Your balance updates as soon as the payment
-              is confirmed.
-            </p>
-          </div>
-          <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Secondary · Inter 400 · 15px / 20px
-            </p>
-            <p className="text-[15px] leading-5 text-muted-foreground">
+            <p className="type-subhead text-muted-foreground">
               Visa or Mastercard. Fees are shown before you confirm.
             </p>
           </div>
           <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Caption · Inter 400 · 13px / 18px
+            <p className="type-caption mb-2 text-muted-foreground">
+              Section Label (.type-section-label) · Onest Variable · 12px / 16px / +0.015em
             </p>
-            <p className="text-[13px] leading-5 text-muted-foreground">
-              Your cash deposits will appear here.
+            <p className="type-section-label">Popular in Poland</p>
+          </div>
+          <div>
+            <p className="type-caption mb-2 text-muted-foreground">
+              Caption (.type-caption) · Onest Variable · 12px / 18px
+            </p>
+            <p className="type-caption max-w-md text-muted-foreground">
+              Applies to your first deposit of 100,00 PLN or more. Paid out only to your own verified Polish bank account (PL IBAN).
             </p>
           </div>
           <div>
-            <p className="mb-2 text-[13px] text-muted-foreground">
-              Overline · Inter 500 · 11px / 14px / 0.08em
+            <p className="type-caption mb-2 text-muted-foreground">
+              Monospace Data (.type-mono) · IBM Plex Mono · 12px / 18px / slashed zero
             </p>
-            <p className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
-              Cash balance
+            <p className="type-mono text-foreground">
+              TXN-4F82B1C9 · PL61 1140 2004 0000 3002 0135 5387
             </p>
+          </div>
+          <div>
+            <p className="type-caption mb-2 text-muted-foreground">
+              Overline (.type-overline) · Onest Variable · 11px / 14px / +0.07em
+            </p>
+            <p className="type-overline text-text-tertiary">Cash balance</p>
           </div>
         </Specimen>
       </Section>
@@ -317,6 +336,8 @@ export const Actions: Story = {
             </ActionButton>
             <SupportButton variant="secondary" size="md" />
             <SupportButton variant="ghost" size="sm" />
+            <ExpressPayButton provider="applepay" />
+            <ExpressPayButton provider="googlepay" />
           </Specimen>
         </div>
       </Section>
@@ -349,7 +370,7 @@ function AmountEntrySpecimen() {
             onChange={setRaw}
           />
           <p id="ds-amount-hint" className={outOfRange ? "text-[12px] text-danger" : "text-[12px] text-muted-foreground"}>
-            {outOfRange ? "Enter an amount between 100 PLN and 100 000 PLN." : "Minimum 100 PLN · Maximum 100 000 PLN"}
+            {outOfRange ? "Enter an amount between 100 PLN and 100 000 PLN." : "Min 100 PLN, max 100 000 PLN"}
           </p>
           <QuickAmounts
             amounts={[100, 250, 500, 1000]}
@@ -664,7 +685,8 @@ export const EmptyStates: Story = {
         <div className="grid max-w-3xl gap-6 lg:grid-cols-2">
           <Specimen>
             <EmptyState
-              icon={<ReceiptText className="size-5" aria-hidden="true" />}
+              bareIcon
+              icon={<HistoryGlassMark className="size-16 shrink-0" />}
               title="No cash deposits yet"
               description="Your cash deposits will appear here after the first payment is confirmed."
               action="Add cash"
@@ -673,7 +695,8 @@ export const EmptyStates: Story = {
           </Specimen>
           <Specimen>
             <EmptyState
-              icon={<Wallet className="size-5" aria-hidden="true" />}
+              bareIcon
+              icon={<WalletBadgeMark className="size-16 shrink-0" />}
               title="No saved methods"
               description="Add a card or bank account to make the next deposit faster."
               action="Add a card"

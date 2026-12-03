@@ -1,49 +1,81 @@
-# Демо кассы
+# Multi-Rail Cashier — Interactive Payments & Design System
 
-Локальный прототип кассы на React, Vite и shadcn/ui. Пользователь выбирает направление (Deposit / Withdraw), затем тип и способ оплаты. Для Польши демо предлагает BLIK, Przelewy24, Trustly, банковский перевод, карту, Paysafecard, Apple Pay, Google Pay и другие методы (PayPal, Skrill, Neteller). В текущей кассе выбран регион Польша. Доступные способы вывода зависят от региона и ранее успешно использованных способов пополнения. Есть также сценарий вывода криптовалюты.
+An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v4, Base UI / shadcn, and Storybook**. Designed and engineered to explore the full complexity of regulated fintech/iGaming payments in Poland (PLN) alongside crypto rails—covering **46 interactive scenarios** across Deposit, Deposit Outcomes, Closed-Loop Withdrawals, KYC Verification, and Transaction History.
 
-Платежи, комиссии, лимиты, статусы и криптоадреса — демонстрационные. Адреса и QR-коды намеренно недействительны. Не вводите реальные платёжные данные и не отправляйте средства. Реальная доступность, суммы и реквизиты должны поступать от платёжного провайдера.
+> **Note:** Payment states, balances, fees, limits, and illustrative crypto addresses/QR codes are simulated locally for interactive inspection. In production, availability, quotes, limits, and payment credentials must be supplied by the payment service provider (PSP).
 
-## Иконки и логотипы
+---
 
-- Для элементов интерфейса используйте [Lucide](https://lucide.dev/icons/) через `lucide-react`: навигация, раскрытие, копирование и статусы. Например, `ChevronDown` для раскрывающихся элементов и `ChevronRight` для перехода к способу оплаты. Сохраняйте единый размер и толщину линий; декоративным иконкам задавайте `aria-hidden`, а кнопкам с одной иконкой — доступное имя.
-- Для брендов и платёжных методов используйте `@tabler/payments-react` и проверенные оригинальные логотипы, если точного бренда в библиотеке нет. Размещайте их в едином контейнере. Источники отдельных файлов описаны в [`public/payment-logos/ATTRIBUTION.md`](public/payment-logos/ATTRIBUTION.md).
-- Не заменяйте фирменные платёжные знаки универсальными иконками, если доступен корректный логотип. Иконки интерфейса и фирменные знаки выполняют разные задачи.
+## Highlights
 
-## Запуск
+- **46 Interactive Scenarios (URL-Shareable Explorer):** Deep-link directly to any state, theme, viewport width (`375px`, `560px`), or mobile OS (`iOS` / `Android`) via query parameters (`?scenario=deposit-blik&theme=dark&width=560&os=ios`).
+- **Portfolio Embed Mode:** Append `?embed=1` (with optional `&switcher=1` for featured flow tabs or `&controls=0` for frameless capture) to embed the live widget cleanly inside a case study or documentation page.
+- **Localized Polish Payment Rails + Crypto:** BLIK 6-digit flow, Przelewy24, Apple Pay (iOS), Google Pay (Android), Visa/Mastercard, Trustly, Bank Transfer, Express Elixir, Paysafecard, PayPal/Skrill/Neteller, and Crypto as a peer choice.
+- **Closed-Loop AML & Compliance Flows:** Withdrawal eligibility driven by region and prior deposit history, pending withdrawal bars (cancelable vs. locked), active bonus/wagering transparency, deposit limits, 18+ / PCI-DSS trust cues, and a multi-step KYC verification flow.
+- **White-Label Multi-Brand Token Layer (`data-brand`):** Switch live between 4 distinct partner brands (**NovaBet**, **NordBank**, **VoltPlay**, **Aurelia**) × Dark & Light modes (**8 complete skins**)—adapting color palettes, AA contrast-safe button ink, typography (`Switzer`, `Plus Jakarta Sans`, `Space Grotesk`, `Instrument Serif`), and corner-radius geometry with zero component forks.
+- **Scoped Design System (`.cashier-ds`):** Reusable primitives (`CashierSurface`, `CashierHeader`, `OptionCard`, `MethodRow`, `AmountDisplay`, `SummaryList`, `StatusToast`, `ActionButton`), Dark & Light modes, and full Storybook documentation with `@storybook/addon-a11y`.
+
+---
+
+## Architecture & Key Files
+
+| Area | Path | Description |
+| :--- | :--- | :--- |
+| **Scenario Explorer** | [`src/scenario-explorer.tsx`](src/scenario-explorer.tsx) | 46-state interactive workbench, Featured quick-start, URL sync, and `?embed=1` mode |
+| **Cashier Application** | [`src/App.tsx`](src/App.tsx) | Deposit, Withdrawal, KYC, and History orchestration |
+| **Design System Primitives** | [`src/components/cashier-ds/`](src/components/cashier-ds/) | Scoped UI primitives, money formatting, QR rendering, payment icons, KYC & cash withdrawal flows |
+| **Design System Spec** | [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | Tokens, principles, copy rules, accessibility guidelines, and reference flow mapping |
+| **Flow Specs** | [`BLIK-FLOW.md`](BLIK-FLOW.md), [`CARD-FLOW.md`](CARD-FLOW.md) | Method-specific UX and edge-case behavior |
+| **Storybook Stories** | [`src/stories/`](src/stories/) | Component, control, payment, design-system, and screen stories with a11y checks |
+
+---
+
+## Icon & Payment Brand Governance
+
+- **UI Icons:** Standard interface controls (navigation, disclosure, copy, status) use [`lucide-react`](https://lucide.dev/icons/) with consistent stroke weights, `aria-hidden` on decorative icons, and accessible labels on icon-only buttons.
+- **Payment Brand Marks:** Brand logos use `@tabler/payments-react` and verified official marks inside a unified container—never replaced with generic icons. See [`public/payment-logos/ATTRIBUTION.md`](public/payment-logos/ATTRIBUTION.md).
+
+---
+
+## Embed & URL Query Parameters
+
+| Parameter | Values | Purpose |
+| :--- | :--- | :--- |
+| `scenario` | Any of the 46 scenario IDs (e.g. `home-all-elements`, `deposit-blik`, `blik-failed-funds`, `withdrawal-in-progress-both`, `kyc-checklist`) | Loads a specific state |
+| `brand` | `novabet` \| `nordbank` \| `voltplay` \| `aurelia` | Switches white-label brand theme (colors, button ink, typography, corner radii) |
+| `theme` | `dark` \| `light` | Switches `.cashier-ds` dark and `.cashier-paper` light themes |
+| `os` | `ios` \| `android` | Switches native wallet availability (Apple Pay vs. Google Pay) |
+| `width` | `375` \| `560` | Sets preview container width (`375px` mobile or `560px` modal) |
+| `embed` | `1` | Hides the explorer sidebar/header for clean portfolio `<iframe>` embeds |
+| `switcher` | `1` | Shows compact Featured scenario tabs inside embed mode |
+| `controls` | `0` | Hides all chrome in embed mode (frameless widget / screenshot capture) |
+
+---
+
+## Local Development
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-## Storybook
+Open `http://localhost:5173`.
+
+### Storybook
 
 ```bash
 pnpm storybook
 ```
 
-Откройте `http://localhost:6006`: разделы Controls, Payment components и Screens показывают компоненты и состояния кассы. Истории в Cashier/Screens используют сам App. В `Cashier/Design system` есть референсный **Withdrawal flow**. shadcn/ui хранится в `src/components/ui`; настройки темы находятся в `src/index.css`. Новые состояния добавляйте в `src/stories` рядом с существующими историями.
+Open `http://localhost:6006` to inspect `Cashier/Design system`, `Cashier/Screens`, `Payment components`, and accessibility checks.
 
-### Дизайн-система Cashier
-
-В Storybook есть отдельный раздел `Cashier/Design system` — тёмная кассирская система на основе флоу Phantom iOS «Adding funds». В ней: чёрный холст, спокойные поверхности, один лавандовый акцент `#AB9FF2`, серифный дисплей для суммы, нижние шторки и успех в контексте экрана.
-
-- `Reference Flow` — интерактивный путь пополнения: хаб → сумма → способ оплаты → проверка → обработка → успех.
-- `Amount Entry`, `Choice Cards`, `Payment Methods`, `Sheet`, `Review`, `Feedback`, `Empty States` — отдельные паттерны и состояния.
-- `Entry Pattern` — общий развилочный сценарий «Add funds» с выбором cash/crypto. Крипто-карточка здесь визуальная: реальный адрес или QR-код не выдаётся и не имитируется.
-- Тема ограничена классом `.cashier-ds`; все истории `Cashier/*` в Storybook уже рендерятся внутри `.cashier-ds` через декоратор preview, поэтому тёмные токены применяются ко всем разделам без перестройки layout. Живая касса в `src/App.tsx` перестроена на тех же примитивах (`CashierSurface`, `CashierHeader`, `OptionCard`, `MethodRow`, `AmountDisplay`, `SummaryList`, `StatusToast`, `ActionButton`); крипто-экран по умолчанию показывает иллюстративный адрес и QR. Данные для реального платежа должен выдавать провайдер.
-- Комиссии, лимиты и время обработки в `Reference Flow` иллюстративные. В продакшене их должны приходить от платёжного провайдера.
-
-Подробное описание токенов, компонентов, правил копирайта, доступности и внедрения — в [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md). Исторические скриншоты референсного флоу — в [`reference/design-system/`](reference/design-system/).
-
-Проверка:
+### Verification & Production Build (Vercel)
 
 ```bash
 pnpm typecheck
 pnpm build
 pnpm build-storybook
-pnpm exec eslint src/components/cashier-ds src/stories/design-system.stories.tsx
 ```
 
-Проверки `npm run build`, `npm run lint` и `npm run build-storybook` прошли 18 ноября 2026 года.
+- **Vercel build command:** `pnpm build`
+- **Vercel output directory:** `dist`

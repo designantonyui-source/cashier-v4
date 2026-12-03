@@ -1,0 +1,326 @@
+/*
+ * White-Label Multi-Brand Token Layer
+ *
+ * Apply `data-brand="novabet" | "nordbank" | "voltplay" | "aurelia"` on the
+ * `.cashier-ds` (dark) or `.cashier-paper` (light) root container.
+ * Zero component forks: every surface, accent, button ink, font family, and
+ * corner radius reads from these semantic custom properties.
+ */
+
+/* ========================================================================== */
+/* 1. NovaBet (Default) — Modern Sportsbook / Consumer Violet                 */
+/* ========================================================================== */
+[data-brand="novabet"] {
+  --brand-font-display: "Switzer", "Onest Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --brand-font-sans: "Switzer", "Onest Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-sans);
+  --brand-radius-sheet: 24px;
+  --brand-radius-card: 16px;
+  --brand-radius-control: 12px;
+  --brand-radius-chip: 8px;
+  --brand-radius-badge: 6px;
+  --radius-sheet: var(--brand-radius-sheet);
+  --radius-card: var(--brand-radius-card);
+  --radius-control: var(--brand-radius-control);
+  --radius-chip: var(--brand-radius-chip);
+  --radius-badge: var(--brand-radius-badge);
+  --radius-button: 999px;
+}
+
+/* ========================================================================== */
+/* 2. NordBank — Institutional Neo-Bank (Swiss Cobalt, Sharp Geometry)        */
+/* ========================================================================== */
+[data-brand="nordbank"] {
+  --brand-font-display: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --brand-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-sans);
+  --brand-radius-sheet: 12px;
+  --brand-radius-card: 8px;
+  --brand-radius-control: 6px;
+  --brand-radius-chip: 5px;
+  --brand-radius-badge: 4px;
+  --radius-sheet: var(--brand-radius-sheet);
+  --radius-card: var(--brand-radius-card);
+  --radius-control: var(--brand-radius-control);
+  --radius-chip: var(--brand-radius-chip);
+  --radius-badge: var(--brand-radius-badge);
+  --radius-button: 8px;
+  --brand-promo-border: linear-gradient(135deg, rgba(37, 99, 235, 0.5) 0%, rgba(14, 165, 233, 0.45) 100%);
+  --brand-promo-gradient: linear-gradient(90deg, #1d4ed8 0%, #0284c7 100%);
+  --brand-promo-text: #ffffff;
+  --brand-promo-plus: #1d4ed8;
+  --brand-gift-start: #38bdf8;
+  --brand-gift-mid: #3b82f6;
+  --brand-gift-end: #1d4ed8;
+}
+
+[data-brand="nordbank"].cashier-ds,
+.dark [data-brand="nordbank"].cashier-ds {
+  --background: #090d14;
+  --foreground: #f1f5f9;
+  --card: #101723;
+  --card-foreground: #f1f5f9;
+  --popover: #162032;
+  --popover-foreground: #f1f5f9;
+
+  --surface-1: #101723;
+  --surface-2: #172133;
+  --surface-3: #223047;
+  --hairline: rgb(148 163 184 / 0.08);
+  --hairline-strong: rgb(148 163 184 / 0.15);
+
+  --muted-foreground: #94a3b8;
+  --text-tertiary: #64748b;
+
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --accent-hover: #60a5fa;
+  --accent-pressed: #2563eb;
+  --accent-soft: rgb(59 130 246 / 0.18);
+  --ring: #3b82f6;
+
+  --button-bg-primary: #2563eb;
+  --button-bg-primary-hover: #3b82f6;
+  --button-text-primary: #ffffff;
+  --button-shadow-primary: 0 2px 10px rgba(37, 99, 235, 0.28);
+  --button-bg-secondary: #1b2638;
+  --button-bg-secondary-hover: #25344c;
+  --button-text-secondary: #e2e8f0;
+  --button-bg-disabled: #172133;
+}
+
+[data-brand="nordbank"].cashier-paper {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --surface-1: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --hairline: rgb(15 23 42 / 0.09);
+  --hairline-strong: rgb(15 23 42 / 0.18);
+
+  --muted-foreground: #475569;
+  --text-tertiary: #94a3b8;
+
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --accent-hover: #1e40af;
+  --accent-pressed: #1e3a8a;
+  --accent-soft: rgb(29 78 216 / 0.1);
+  --ring: #1d4ed8;
+
+  --button-bg-primary: #1d4ed8;
+  --button-bg-primary-hover: #1e40af;
+  --button-text-primary: #ffffff;
+  --button-shadow-primary: 0 2px 8px rgba(29, 78, 216, 0.22);
+  --button-bg-secondary: #e8eef6;
+  --button-bg-secondary-hover: #dce5f2;
+  --button-text-secondary: #0f172a;
+  --button-bg-disabled: #e2e8f0;
+}
+
+/* ========================================================================== */
+/* 3. VoltPlay — Esports / Crypto Native (Acid Lime + AA Dark Ink, Pill UI)   */
+/* ========================================================================== */
+[data-brand="voltplay"] {
+  --brand-font-display: "Chakra Petch", "Space Grotesk", sans-serif;
+  --brand-font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-sans);
+  --brand-radius-sheet: 28px;
+  --brand-radius-card: 20px;
+  --brand-radius-control: 16px;
+  --brand-radius-chip: 10px;
+  --brand-radius-badge: 999px;
+  --radius-sheet: var(--brand-radius-sheet);
+  --radius-card: var(--brand-radius-card);
+  --radius-control: var(--brand-radius-control);
+  --radius-chip: var(--brand-radius-chip);
+  --radius-badge: var(--brand-radius-badge);
+  --radius-button: 999px;
+  --brand-promo-border: linear-gradient(135deg, rgba(163, 230, 53, 0.65) 0%, rgba(34, 211, 238, 0.45) 100%);
+  --brand-promo-gradient: linear-gradient(90deg, #a3e635 0%, #4ade80 100%);
+  --brand-promo-text: #090d04;
+  --brand-promo-plus: #14532d;
+  --brand-gift-start: #bef264;
+  --brand-gift-mid: #a3e635;
+  --brand-gift-end: #16a34a;
+}
+
+[data-brand="voltplay"].cashier-ds,
+.dark [data-brand="voltplay"].cashier-ds {
+  --background: #090b08;
+  --foreground: #f4f7f2;
+  --card: #121611;
+  --card-foreground: #f4f7f2;
+  --popover: #1a2018;
+  --popover-foreground: #f4f7f2;
+
+  --surface-1: #121611;
+  --surface-2: #1a2018;
+  --surface-3: #252e22;
+  --hairline: rgb(220 232 214 / 0.08);
+  --hairline-strong: rgb(220 232 214 / 0.14);
+
+  --muted-foreground: #9ca896;
+  --text-tertiary: #6b7866;
+
+  --primary: #a3e635;
+  --primary-foreground: #090d04;
+  --accent-hover: #bef264;
+  --accent-pressed: #84cc16;
+  --accent-soft: rgb(163 230 53 / 0.16);
+  --ring: #a3e635;
+
+  --button-bg-primary: #a3e635;
+  --button-bg-primary-hover: #bef264;
+  --button-text-primary: #090d04;
+  --button-shadow-primary: 0 2px 12px rgba(163, 230, 53, 0.24);
+  --button-bg-secondary: #1f271c;
+  --button-bg-secondary-hover: #293425;
+  --button-text-secondary: #ecf3e8;
+  --button-bg-disabled: #1c221a;
+}
+
+[data-brand="voltplay"].cashier-paper {
+  --background: #fafafa;
+  --foreground: #11160d;
+  --card: #ffffff;
+  --card-foreground: #11160d;
+  --popover: #ffffff;
+  --popover-foreground: #11160d;
+
+  --surface-1: #ffffff;
+  --surface-2: #f1f5ec;
+  --surface-3: #e3ebd9;
+  --hairline: rgb(17 22 13 / 0.08);
+  --hairline-strong: rgb(17 22 13 / 0.16);
+
+  --muted-foreground: #526149;
+  --text-tertiary: #87967d;
+
+  --primary: #4d7c0f;
+  --primary-foreground: #ffffff;
+  --accent-hover: #3f6212;
+  --accent-pressed: #365314;
+  --accent-soft: rgb(101 163 13 / 0.14);
+  --ring: #65a30d;
+
+  --button-bg-primary: #a3e635;
+  --button-bg-primary-hover: #84cc16;
+  --button-text-primary: #090d04;
+  --button-shadow-primary: 0 2px 10px rgba(132, 204, 22, 0.28);
+  --button-bg-secondary: #edf2e6;
+  --button-bg-secondary-hover: #e1ead6;
+  --button-text-secondary: #11160d;
+  --button-bg-disabled: #eef2e9;
+}
+
+/* ========================================================================== */
+/* 4. Aurelia — Luxury Private Club (Champagne Gold, Editorial Serif Amounts) */
+/* ========================================================================== */
+[data-brand="aurelia"] {
+  --brand-font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --brand-font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-sans);
+  --brand-radius-sheet: 20px;
+  --brand-radius-card: 12px;
+  --brand-radius-control: 10px;
+  --brand-radius-chip: 7px;
+  --brand-radius-badge: 6px;
+  --radius-sheet: var(--brand-radius-sheet);
+  --radius-card: var(--brand-radius-card);
+  --radius-control: var(--brand-radius-control);
+  --radius-chip: var(--brand-radius-chip);
+  --radius-badge: var(--brand-radius-badge);
+  --radius-button: 10px;
+  --brand-promo-border: linear-gradient(135deg, rgba(212, 175, 95, 0.62) 0%, rgba(161, 121, 56, 0.45) 100%);
+  --brand-promo-gradient: linear-gradient(90deg, #d4af5f 0%, #b88c3a 100%);
+  --brand-promo-text: #161108;
+  --brand-promo-plus: #6e4e15;
+  --brand-gift-start: #f3dc9b;
+  --brand-gift-mid: #d4af5f;
+  --brand-gift-end: #9a6f24;
+}
+
+[data-brand="aurelia"] .type-money-lg {
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+[data-brand="aurelia"].cashier-ds,
+.dark [data-brand="aurelia"].cashier-ds {
+  --background: #100e0b;
+  --foreground: #f7f3eb;
+  --card: #191611;
+  --card-foreground: #f7f3eb;
+  --popover: #231f18;
+  --popover-foreground: #f7f3eb;
+
+  --surface-1: #191611;
+  --surface-2: #242018;
+  --surface-3: #312b20;
+  --hairline: rgb(235 224 200 / 0.08);
+  --hairline-strong: rgb(235 224 200 / 0.15);
+
+  --muted-foreground: #b2a690;
+  --text-tertiary: #7d7260;
+
+  --primary: #d4af5f;
+  --primary-foreground: #161108;
+  --accent-hover: #e2c278;
+  --accent-pressed: #b88c3a;
+  --accent-soft: rgb(212 175 95 / 0.16);
+  --ring: #d4af5f;
+
+  --button-bg-primary: #d4af5f;
+  --button-bg-primary-hover: #e2c278;
+  --button-text-primary: #161108;
+  --button-shadow-primary: 0 2px 12px rgba(212, 175, 95, 0.24);
+  --button-bg-secondary: #262119;
+  --button-bg-secondary-hover: #332c21;
+  --button-text-secondary: #f2ece0;
+  --button-bg-disabled: #221e17;
+}
+
+[data-brand="aurelia"].cashier-paper {
+  --background: #faf7f2;
+  --foreground: #1c1710;
+  --card: #ffffff;
+  --card-foreground: #1c1710;
+  --popover: #ffffff;
+  --popover-foreground: #1c1710;
+
+  --surface-1: #ffffff;
+  --surface-2: #f3ede2;
+  --surface-3: #e7decb;
+  --hairline: rgb(28 23 16 / 0.09);
+  --hairline-strong: rgb(28 23 16 / 0.18);
+
+  --muted-foreground: #6b5f4c;
+  --text-tertiary: #9e917c;
+
+  --primary: #9a6f24;
+  --primary-foreground: #ffffff;
+  --accent-hover: #7f5a1b;
+  --accent-pressed: #684915;
+  --accent-soft: rgb(154 111 36 / 0.12);
+  --ring: #b88c3a;
+
+  --button-bg-primary: #1c1710;
+  --button-bg-primary-hover: #30281c;
+  --button-text-primary: #f7e6c0;
+  --button-shadow-primary: 0 2px 10px rgba(28, 23, 16, 0.18);
+  --button-bg-secondary: #efe7d8;
+  --button-bg-secondary-hover: #e5dac5;
+  --button-text-secondary: #1c1710;
+  --button-bg-disabled: #efe9dc;
+}

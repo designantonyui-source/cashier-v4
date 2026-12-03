@@ -9,6 +9,7 @@ import {
   IdCard,
   Landmark,
   ScanText,
+  Smartphone,
   Upload,
   User,
 } from "lucide-react"
@@ -27,7 +28,14 @@ import {
 } from "./primitives"
 
 export type KycStep = "checklist" | "personal" | "document" | "bank" | "submitted" | "verified"
-export type KycDocType = "id-card" | "passport"
+export type KycDocType = "id-card" | "passport" | "residence-card" | "mobywatel"
+
+const DOC_LABELS: Record<KycDocType, string> = {
+  "id-card": "Polish ID card",
+  passport: "Passport",
+  "residence-card": "Residence card (Karta pobytu)",
+  mobywatel: "mObywatel (mDowód)",
+}
 
 export type KycSubmission = {
   fullName: string
@@ -41,10 +49,34 @@ const DOC_OPTIONS = [
   {
     value: "id-card",
     label: "Polish ID card",
-    subtitle: "Front and back required",
+    subtitle: "Dowód osobisty · Front and back",
     icon: (
       <img
         src="/kyc-icons/polish-id-card.png"
+        alt=""
+        className="h-[27px] w-10 rounded-[4px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.16)]"
+      />
+    ),
+  },
+  {
+    value: "mobywatel",
+    label: "mObywatel app",
+    subtitle: "Scan QR code in mObywatel · Recommended",
+    icon: (
+      <img
+        src="/kyc-icons/mobywatel.png"
+        alt=""
+        className="size-8 rounded-[8px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
+      />
+    ),
+  },
+  {
+    value: "residence-card",
+    label: "Residence card",
+    subtitle: "Karta pobytu · Front and back",
+    icon: (
+      <img
+        src="/kyc-icons/polish-residence-card.png"
         alt=""
         className="h-[27px] w-10 rounded-[4px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.16)]"
       />
@@ -267,8 +299,11 @@ export function KycVerificationFlow({
   const nameValid = normalizedName.split(/\s+/).filter(Boolean).length >= 2
   const peselValid = peselDigits.length === 11
 
-  const needsBackPhoto = docType === "id-card"
-  const docsReady = Boolean(frontFile) && (!needsBackPhoto || Boolean(backFile))
+  const needsBackPhoto = docType === "id-card" || docType === "residence-card"
+  const docsReady =
+    docType === "mobywatel"
+      ? Boolean(frontFile)
+      : Boolean(frontFile) && (!needsBackPhoto || Boolean(backFile))
 
   const ibanValid = isValidPlIban(iban)
   const bankValid = Boolean(bankName) && ibanValid
@@ -331,7 +366,7 @@ export function KycVerificationFlow({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <CashierHeader title="Identity verification" onBack={onBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-6">
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6 pt-6">
           <div className="grid gap-5">
             <div className="flex flex-col items-center text-center">
               <span
@@ -340,10 +375,10 @@ export function KycVerificationFlow({
               >
                 <Clock className="size-6" strokeWidth={2.25} />
               </span>
-              <h2 className="mt-4 text-[22px] font-semibold leading-7 tracking-[-0.01em]">
+              <h2 className="type-title mt-4">
                 Verification in review
               </h2>
-              <p className="mt-1.5 max-w-[32ch] text-[14px] leading-5 text-muted-foreground">
+              <p className="type-subhead mt-1.5 max-w-[32ch] text-pretty text-muted-foreground">
                 We’re checking your details against Polish regulatory records. Withdrawals unlock as soon as review completes.
               </p>
             </div>
@@ -353,7 +388,7 @@ export function KycVerificationFlow({
               <SummaryRow label="PESEL" value={peselDigits ? maskPesel(peselDigits) : "Submitted"} />
               <SummaryRow
                 label="Photo ID"
-                value={docType === "passport" ? "Passport" : "Polish ID card"}
+                value={DOC_LABELS[docType]}
               />
               <SummaryRow
                 label="Bank account"
@@ -375,7 +410,7 @@ export function KycVerificationFlow({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <CashierHeader title="Identity verification" onClose={onClose ?? onBack} />
-        <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-6">
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6 pt-6">
           <div className="grid gap-5">
             <div className="flex flex-col items-center text-center">
               <span
@@ -384,10 +419,10 @@ export function KycVerificationFlow({
               >
                 <CircleCheck className="size-6" strokeWidth={2.25} />
               </span>
-              <h2 className="mt-4 text-[22px] font-semibold leading-7 tracking-[-0.01em]">
+              <h2 className="type-title mt-4">
                 Identity verified
               </h2>
-              <p className="mt-1.5 max-w-[32ch] text-[14px] leading-5 text-muted-foreground">
+              <p className="type-subhead mt-1.5 max-w-[32ch] text-pretty text-muted-foreground">
                 Your identity and Polish bank account are confirmed. You can withdraw anytime.
               </p>
             </div>
@@ -410,14 +445,14 @@ export function KycVerificationFlow({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <CashierHeader title="Personal details" onBack={headerBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
           <section className="grid gap-2" aria-label="Personal details">
-            <h2 className="px-1 text-[13px] font-semibold leading-5 text-foreground">
+            <h2 className="type-section-label px-1">
               Legal name & PESEL
             </h2>
 
-            <div className="overflow-hidden rounded-[18px] bg-surface-2 ring-1 ring-hairline">
-              <div className="border-b border-hairline">
+            <div className="overflow-hidden rounded-card border border-[#ECEEF2] bg-white dark:border-hairline dark:bg-surface-1">
+              <div className="border-b border-[#ECEEF2] dark:border-hairline">
                 <FloatingInput
                   id={`${idPrefix}-name`}
                   label="Full legal name"
@@ -426,7 +461,8 @@ export function KycVerificationFlow({
                   autoComplete="name"
                   error={personalAttempted && !nameValid}
                   aria-invalid={personalAttempted && !nameValid}
-                  inputClassName="rounded-t-[18px] rounded-b-none bg-transparent ring-0 focus:ring-2 focus:ring-inset"
+                  grouped
+                  inputClassName="h-14 rounded-t-[15px] rounded-b-none"
                 />
               </div>
               <FloatingInput
@@ -438,7 +474,8 @@ export function KycVerificationFlow({
                 onChange={(event) => setPesel(onlyDigits(event.target.value).slice(0, 11))}
                 error={personalAttempted && !peselValid}
                 aria-invalid={personalAttempted && !peselValid}
-                inputClassName="rounded-b-[18px] rounded-t-none bg-transparent font-mono tabular-nums ring-0 focus:ring-2 focus:ring-inset"
+                grouped
+                inputClassName="h-14 rounded-b-[15px] rounded-t-none font-mono tabular-nums"
               />
             </div>
 
@@ -466,11 +503,11 @@ export function KycVerificationFlow({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <CashierHeader title="Photo ID" onBack={headerBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
           <div className="grid gap-4">
             <div className="grid gap-1">
-              <h2 className="text-[17px] font-semibold leading-6">Add a photo of your ID</h2>
-              <p className="text-[13px] leading-5 text-muted-foreground">
+              <h2 className="type-headline">Add a photo of your ID</h2>
+              <p className="type-subhead text-pretty text-muted-foreground">
                 Make sure all corners are visible and the text is sharp and glare-free.
               </p>
             </div>
@@ -482,31 +519,94 @@ export function KycVerificationFlow({
               placeholder="Select document type"
               value={docType}
               options={DOC_OPTIONS}
-              onChange={(value) => setDocType(value as KycDocType)}
+              onChange={(value) => {
+                setDocType(value as KycDocType)
+                setFrontFile(null)
+                setBackFile(null)
+              }}
             />
 
-            <div className="grid gap-3">
-              <DocumentUploadSlot
-                icon={docType === "passport" ? BookUser : IdCard}
-                label={docType === "passport" ? "Photo page" : "Front of ID"}
-                hint="Clear photo showing your face and details"
-                fileName={frontFile}
-                onSelectFile={setFrontFile}
-                onCapture={() => setFrontFile(docType === "passport" ? "passport-photo.jpg" : "id-front.jpg")}
-                onClear={() => setFrontFile(null)}
-              />
-              {needsBackPhoto ? (
+            {docType === "mobywatel" ? (
+              <div
+                className={cn(
+                  "grid gap-3.5 rounded-card p-4 ring-1 transition-colors",
+                  frontFile ? "bg-surface-2 ring-success/30" : "bg-surface-2 ring-hairline",
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-full ring-1",
+                      frontFile
+                        ? "bg-success-surface text-success ring-success/20"
+                        : "bg-surface-3 text-foreground ring-hairline",
+                    )}
+                    aria-hidden="true"
+                  >
+                    {frontFile ? <Check className="size-5" strokeWidth={2.5} /> : <Smartphone className="size-5" />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-medium leading-5 text-foreground">
+                      {frontFile ? "mDowód confirmed" : "Verify with mObywatel"}
+                    </p>
+                    <p className="mt-1 text-[12px] leading-4 text-muted-foreground">
+                      {frontFile
+                        ? "Digital ID verified via mObywatel app · Ready to continue."
+                        : "Scan the QR code in the mObywatel app to share your mDowód instantly — no document photos required."}
+                    </p>
+                  </div>
+                </div>
+                {!frontFile ? (
+                  <button
+                    type="button"
+                    onClick={() => setFrontFile("mDowód verified")}
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[var(--radius-button,999px)] bg-surface-3 px-4 text-[13px] font-medium text-foreground ring-1 ring-hairline transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Smartphone className="size-4" aria-hidden="true" />
+                    <span>Open mObywatel app</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <div className="grid gap-3">
                 <DocumentUploadSlot
-                  icon={ScanText}
-                  label="Back of ID"
-                  hint="Include the full MRZ code at the bottom"
-                  fileName={backFile}
-                  onSelectFile={setBackFile}
-                  onCapture={() => setBackFile("id-back.jpg")}
-                  onClear={() => setBackFile(null)}
+                  icon={docType === "passport" ? BookUser : IdCard}
+                  label={
+                    docType === "passport"
+                      ? "Photo page"
+                      : docType === "residence-card"
+                        ? "Front of residence card"
+                        : "Front of ID"
+                  }
+                  hint="Clear photo showing your face and details"
+                  fileName={frontFile}
+                  onSelectFile={setFrontFile}
+                  onCapture={() =>
+                    setFrontFile(
+                      docType === "passport"
+                        ? "passport-photo.jpg"
+                        : docType === "residence-card"
+                          ? "karta-pobytu-front.jpg"
+                          : "id-front.jpg",
+                    )
+                  }
+                  onClear={() => setFrontFile(null)}
                 />
-              ) : null}
-            </div>
+                {needsBackPhoto ? (
+                  <DocumentUploadSlot
+                    icon={ScanText}
+                    label={docType === "residence-card" ? "Back of residence card" : "Back of ID"}
+                    hint="Include the full MRZ code at the bottom"
+                    fileName={backFile}
+                    onSelectFile={setBackFile}
+                    onCapture={() =>
+                      setBackFile(docType === "residence-card" ? "karta-pobytu-back.jpg" : "id-back.jpg")
+                    }
+                    onClear={() => setBackFile(null)}
+                  />
+                ) : null}
+              </div>
+            )}
           </div>
         </div>
         <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
@@ -522,9 +622,9 @@ export function KycVerificationFlow({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <CashierHeader title="Bank account" onBack={headerBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
           <section className="grid gap-3" aria-label="Bank account">
-            <h2 className="px-1 text-[13px] font-semibold leading-5 text-foreground">
+            <h2 className="type-section-label px-1">
               Polish bank account
             </h2>
 
@@ -573,25 +673,49 @@ export function KycVerificationFlow({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <CashierHeader title="Verify your identity" onBack={headerBack} onClose={onClose} />
-      <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
+      <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
         <div className="grid gap-4">
-          <div className="grid gap-2 px-1">
-            <div className="flex items-center justify-between text-[12px] leading-4">
-              <span className="font-medium text-foreground">It takes about 2 minutes</span>
-              <span className="font-medium text-muted-foreground tabular-nums">
-                {completedCount} of 3 completed
+          <div className="grid gap-2.5 rounded-card border border-hairline bg-surface-1 px-4 py-3.5">
+            <div className="flex items-center justify-between gap-2 text-[12px] leading-4">
+              <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                <Clock className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+                <span>Takes about 2 minutes</span>
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground tabular-nums ring-1 ring-hairline">
+                <span className="font-semibold text-foreground">{completedCount}</span>
+                <span>of 3 completed</span>
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
-                style={{ width: `${(completedCount / 3) * 100}%` }}
-              />
+            <div
+              role="progressbar"
+              aria-label="Verification progress"
+              aria-valuenow={completedCount}
+              aria-valuemin={0}
+              aria-valuemax={3}
+              className="grid grid-cols-3 gap-1.5"
+            >
+              {[0, 1, 2].map((index) => {
+                const isDone = index < completedCount
+                const isNext = index === completedCount
+                return (
+                  <span
+                    key={index}
+                    className={cn(
+                      "h-1.5 rounded-full transition-colors duration-300",
+                      isDone
+                        ? "bg-primary"
+                        : isNext
+                          ? "bg-primary/25"
+                          : "bg-surface-3",
+                    )}
+                  />
+                )
+              })}
             </div>
           </div>
 
           <section aria-labelledby={`${idPrefix}-steps-title`} className="grid gap-2">
-            <h2 id={`${idPrefix}-steps-title`} className="px-1 text-[13px] font-semibold leading-5 text-foreground">
+            <h2 id={`${idPrefix}-steps-title`} className="type-section-label px-1">
               Verification steps
             </h2>
             <div
@@ -624,10 +748,12 @@ export function KycVerificationFlow({
                 <span className="block text-[15px] font-medium leading-5">Photo ID</span>
                 <span className="mt-0.5 block truncate text-[12px] leading-4 text-muted-foreground">
                   {documentDone
-                    ? docType === "passport"
-                      ? "Passport · Photo added"
-                      : "Polish ID card · Front & back added"
-                    : "Polish ID card or passport"}
+                    ? docType === "mobywatel"
+                      ? "mObywatel (mDowód) · Verified"
+                      : docType === "passport"
+                        ? "Passport · Photo added"
+                        : `${DOC_LABELS[docType]} · Front & back added`
+                    : "Polish ID, mObywatel, residence card, or passport"}
                 </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />

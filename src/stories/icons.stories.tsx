@@ -5,7 +5,6 @@ import {
   PaymentGooglePay,
   PaymentMastercard,
   PaymentNeteller,
-  PaymentPaypal,
   PaymentPaysafecard,
   PaymentPrzelewy24,
   PaymentSepa,
@@ -13,19 +12,30 @@ import {
   PaymentTrustly,
   PaymentVisa,
 } from "@tabler/payments-react"
-import { CreditCard, Landmark } from "lucide-react"
 import { AllIcons } from "@/components/cashier-ds/icons"
+import {
+  BankTransferMark,
+  Bonus3DMark,
+  BonusGiftMark,
+  CardBadgeMark,
+  CvcHintMark,
+  ErrorGlassMark,
+  HistoryGlassMark,
+  IdentityGlassMark,
+  PendingGlassMark,
+  WalletBadgeMark,
+} from "@/components/cashier-ds/payment-icons"
 import { PaymentChip } from "@/components/cashier-ds/primitives"
 import { POLISH_BANKS } from "@/lib/bank-options"
 
 const meta: Meta = {
-  title: "Cashier/Design system/Icons",
+  title: "Design System/Icons & 3D Marks",
   parameters: {
     layout: "fullscreen",
     docs: {
       description: {
         component:
-          "The complete cashier icon and brand-mark inventory: Lucide UI glyphs, 9 Polish bank SVG logos, and 50×32 PaymentChip payment method marks.",
+          "The complete cashier icon and brand-mark inventory: Frosted Glass 3D icons (bonus, payment rails, empty & KYC states), Lucide UI glyphs, 9 Polish bank SVG logos, and 50×32 PaymentChip marks.",
       },
     },
   },
@@ -35,22 +45,149 @@ type Story = StoryObj
 
 const categories = [...new Set(AllIcons.map((i) => i.category))]
 
+const frosted3DMadeMarks = [
+  {
+    name: "Bonus (present)",
+    usage: "WelcomeBonusOffer",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(251, 91, 76, 0.14) 0%, rgba(236, 72, 153, 0.08) 45%, transparent 100%)",
+    node: <BonusGiftMark active className="size-12" />,
+  },
+  {
+    name: "Bonus (+)",
+    usage: "Plus coin variant",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(251, 91, 76, 0.14) 0%, rgba(236, 72, 153, 0.08) 45%, transparent 100%)",
+    node: <Bonus3DMark active className="size-12" />,
+  },
+  {
+    name: "Bonus (+) inactive",
+    usage: "Plus coin variant off",
+    glow: undefined,
+    node: <Bonus3DMark active={false} className="size-12" />,
+  },
+  {
+    name: "Card",
+    usage: "50×32 rail chip",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.12) 0%, rgba(124, 58, 237, 0.07) 45%, transparent 100%)",
+    node: <CardBadgeMark className="size-12 shrink-0" />,
+  },
+  {
+    name: "Bank transfer",
+    usage: "50×32 rail chip",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.12) 0%, rgba(124, 58, 237, 0.07) 45%, transparent 100%)",
+    node: <BankTransferMark className="size-12 shrink-0" />,
+  },
+  {
+    name: "Instant bank",
+    usage: "Express Elixir rail",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(124, 58, 237, 0.14) 0%, rgba(236, 72, 153, 0.07) 45%, transparent 100%)",
+    node: <BankTransferMark instant className="size-12 shrink-0" />,
+  },
+  {
+    name: "Wallet",
+    usage: "Zero balance & wallets",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.13) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 100%)",
+    node: <WalletBadgeMark className="size-12 shrink-0" />,
+  },
+  {
+    name: "Empty history",
+    usage: "No transactions state",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.13) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 100%)",
+    node: <HistoryGlassMark className="size-12 shrink-0" />,
+  },
+  {
+    name: "KYC verification",
+    usage: "Verify identity gate",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.13) 0%, rgba(124, 58, 237, 0.08) 45%, transparent 100%)",
+    node: <IdentityGlassMark className="size-12 shrink-0" />,
+  },
+  {
+    name: "Pending review",
+    usage: "KYC review status",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(255, 170, 51, 0.15) 0%, rgba(204, 109, 0, 0.07) 45%, transparent 100%)",
+    node: <PendingGlassMark className="size-12 shrink-0" />,
+  },
+  {
+    name: "Load error",
+    usage: "Connection / fetch error",
+    glow: "radial-gradient(120px 80px at 36px 50%, rgba(255, 92, 119, 0.15) 0%, rgba(225, 45, 78, 0.07) 45%, transparent 100%)",
+    node: <ErrorGlassMark className="size-12 shrink-0" />,
+  },
+] as const
+
 const paymentBrandMarks = [
   { name: "BLIK", node: <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "Przelewy24", node: <PaymentPrzelewy24 variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Card", node: <CreditCard className="size-5 text-[#111111]" aria-hidden="true" /> },
+  { name: "Card", node: <CardBadgeMark /> },
   { name: "Visa", node: <PaymentVisa variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "Mastercard", node: <PaymentMastercard variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Bank transfer", node: <Landmark className="size-5 text-[#111111]" aria-hidden="true" /> },
+  { name: "Bank transfer", node: <BankTransferMark /> },
+  { name: "Instant bank", node: <BankTransferMark instant /> },
+  { name: "Wallet", node: <WalletBadgeMark /> },
   { name: "Apple Pay", node: <PaymentApplepay variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "Google Pay", node: <PaymentGooglePay variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "PayPal", node: <PaymentPaypal variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
+  { name: "Revolut", node: <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" /> },
   { name: "Trustly", node: <PaymentTrustly variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "Paysafecard", node: <PaymentPaysafecard variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "Skrill", node: <PaymentSkrill variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "Neteller", node: <PaymentNeteller variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
   { name: "SEPA", node: <PaymentSepa variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
 ] as const
+
+function Frosted3DSection() {
+  return (
+    <section className="grid gap-4">
+      <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">
+        Frosted Glass 3D icons ({frosted3DMadeMarks.length})
+      </h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {frosted3DMadeMarks.map((item) => (
+          <div
+            key={item.name}
+            className="relative flex items-center gap-3.5 overflow-hidden rounded-card bg-surface-1 p-4 ring-1 ring-hairline"
+          >
+            {item.glow ? (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ background: item.glow }}
+              />
+            ) : null}
+            <span className="relative z-[1] shrink-0">{item.node}</span>
+            <div className="relative z-[1] min-w-0">
+              <p className="truncate text-[14px] font-medium">{item.name}</p>
+              <p className="truncate text-[12px] text-muted-foreground">{item.usage}</p>
+            </div>
+          </div>
+        ))}
+        <div className="flex items-center gap-3.5 rounded-card bg-surface-1 p-4 ring-1 ring-hairline">
+          <CvcHintMark className="h-7 w-10 shrink-0" />
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-medium">CVV / CVC hint</p>
+            <p className="truncate text-[12px] text-muted-foreground">Card security popover cue</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export const Frosted3DIcons: Story = {
+  name: "Frosted 3D Icons",
+  render: () => (
+    <div className="min-h-svh bg-background px-5 py-10 text-foreground">
+      <div className="mx-auto grid w-full max-w-5xl gap-8">
+        <div className="max-w-2xl">
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Frosted Glass 3D Icons</h1>
+          <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
+            Translucent ice-glass shells paired with glowing coral-magenta-violet cores and soft ambient bounce glow
+            for bonus offers, payment rails, empty states, and KYC gates.
+          </p>
+        </div>
+        <Frosted3DSection />
+      </div>
+    </div>
+  ),
+}
 
 export const Inventory: Story = {
   render: () => (
@@ -59,10 +196,13 @@ export const Inventory: Story = {
         <div className="max-w-2xl">
           <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Icons & Brand Marks</h1>
           <p className="mt-1 text-[15px] leading-6 text-muted-foreground">
-            {AllIcons.length} UI glyphs across {categories.length} categories, {POLISH_BANKS.length} Polish bank
-            SVG logos, and {paymentBrandMarks.length} payment method chips.
+            {frosted3DMadeMarks.length} Frosted Glass 3D marks, {AllIcons.length} UI glyphs across{" "}
+            {categories.length} categories, {POLISH_BANKS.length} Polish bank SVG logos, and{" "}
+            {paymentBrandMarks.length} payment method chips.
           </p>
         </div>
+
+        <Frosted3DSection />
 
         <section className="grid gap-4">
           <h2 className="text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-tertiary">

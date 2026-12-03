@@ -12,12 +12,12 @@ import { POLISH_BANKS, toBankPickerOptions } from "@/lib/bank-options"
 import { DirectionTabs } from "@/App"
 
 const meta: Meta = {
-  title: "Cashier/Controls",
+  title: "Components/Controls",
   parameters: {
     docs: {
       description: {
         component:
-          "Shared cashier controls. Refer to Cashier/Design system for the full component specimens, tokens, and state examples.",
+          "Shared cashier controls. Refer to Design System / Foundations for full component specimens, tokens, and state examples.",
       },
     },
   },

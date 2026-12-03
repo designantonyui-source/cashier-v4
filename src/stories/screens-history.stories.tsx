@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import App from "@/App";
 import { longTransactions } from "./cashier-fixtures";
 
-const meta = { title: "Cashier/Screens/History", component: App, render: (args) => <App key={JSON.stringify(args)} {...args} />, parameters: { layout: "fullscreen" } } satisfies Meta<typeof App>;
+const meta = { title: "Flows/Transaction History", component: App, render: (args) => <App key={JSON.stringify(args)} {...args} />, parameters: { layout: "fullscreen" } } satisfies Meta<typeof App>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const EmptyTransactionHistory: Story = { args: { initialView: 'transactions', initialTransactions: [] } }

@@ -2,7 +2,6 @@ import {
   PaymentBlik,
   PaymentMastercard,
   PaymentNeteller,
-  PaymentPaypal,
   PaymentSkrill,
   PaymentVisa,
 } from "@tabler/payments-react"
@@ -18,7 +17,7 @@ import { useEffect, useId, useMemo, useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { getBankLogoSrc } from "@/lib/bank-options"
-import { BankTransferMark, CardBadgeMark, WalletBadgeMark } from "./payment-icons"
+import { BankTransferMark, CardSchemesMark, WalletBadgeMark } from "./payment-icons"
 
 import {
   currencyExponent,
@@ -57,7 +56,7 @@ export type WithdrawalMethodOption = {
   feeRate: number
   icon: LucideIcon
   /** Brand mark via @tabler/payments-react; rendered at 28px in the 56px slot. */
-  brand?: "blik" | "paypal" | "card"
+  brand?: "blik" | "revolut" | "card"
   /** Where the payout lands, used for the header label. */
   flow?: "bank" | "card" | "wallet"
 }
@@ -119,20 +118,20 @@ const METHODS: WithdrawalMethodOption[] = [
     id: "blik",
     name: "BLIK",
     description: "To your linked bank account",
-    eta: "Minutes, up to 24 hours",
+    eta: "Up to 24 hours",
     feeRate: 0,
     icon: Landmark,
     brand: "blik",
     flow: "bank",
   },
   {
-    id: "paypal",
-    name: "PayPal",
-    description: "To your PayPal wallet",
+    id: "revolut",
+    name: "Revolut",
+    description: "To your Revolut account",
     eta: "1–2 business days",
     feeRate: 0,
     icon: Wallet,
-    brand: "paypal",
+    brand: "revolut",
     flow: "wallet",
   },
 ]
@@ -157,9 +156,9 @@ const DESTINATIONS: WithdrawalDestination[] = [
     subtitle: "PL61 •••• •••• 2874",
   },
   {
-    id: "paypal-me",
-    methodId: "paypal",
-    title: "PayPal",
+    id: "revolut-me",
+    methodId: "revolut",
+    title: "Revolut",
     subtitle: "anna@example.com",
   },
 ]
@@ -198,16 +197,16 @@ function DestinationIcon({
     }
     return (
       <PaymentChip>
-        <CardBadgeMark />
+        <CardSchemesMark />
       </PaymentChip>
     )
   }
 
   if (flow === "wallet") {
-    if (label.includes("paypal")) {
+    if (label.includes("revolut")) {
       return (
         <PaymentChip>
-          <PaymentPaypal variant="light" size={30} className="shrink-0" aria-hidden="true" />
+          <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
         </PaymentChip>
       )
     }
@@ -324,7 +323,7 @@ export function WithdrawCashFlow({
   const balance = isControlled ? initialBalance : internalBalance
   const headerBalance = (
     <HeaderBalanceSubtitle
-      value={formatMoney(balance, currency, locale)}
+      value={formatReceipt(balance, currency, locale)}
       visible={isBalanceVisible}
       onToggleVisible={toggleBalanceVisible}
     />
@@ -352,7 +351,9 @@ export function WithdrawCashFlow({
   const addDestinationHint =
     method?.flow === "wallet"
       ? "Must match the email you used to deposit"
-      : "Must be in your name, same as your deposit"
+      : method?.flow === "card"
+        ? "Card must be in your name"
+        : "Account must be in your name"
   const addSheetTitle =
     method?.flow === "bank"
       ? "Add a payout account"
@@ -390,7 +391,7 @@ export function WithdrawCashFlow({
       : rawAmount !== "" && rawAmount !== "0" && amount < minimum
         ? `The minimum is ${formatReceipt(minimum, currency, locale)}.`
         : total > balance + Number.EPSILON
-          ? "You don't have enough balance for this withdrawal."
+          ? "Amount plus fee exceeds your available balance."
           : null
   const canReview =
     !amountError && amount >= minimum && amount <= maximum && total <= balance + Number.EPSILON
@@ -486,7 +487,7 @@ export function WithdrawCashFlow({
       {screen === "hub" ? (
         <>
           <CashierHeader title="Cash" />
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6">
             <div className="mt-4 grid gap-7">
               <div className="grid gap-3">
                 <BalanceCard
@@ -498,7 +499,7 @@ export function WithdrawCashFlow({
               </div>
 
               <section aria-labelledby="activity-title" className="grid gap-3">
-                <h2 id="activity-title" className="text-[17px] font-semibold">
+                <h2 id="activity-title" className="type-section-label px-0.5">
                   Recent activity
                 </h2>
                 {activity.length > 0 ? (
@@ -543,7 +544,7 @@ export function WithdrawCashFlow({
             onBack={() => (variant === "full" ? setScreen("hub") : closeFlow())}
             onClose={closeButton}
           />
-          <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">
+          <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6 pt-5">
             <div className="grid gap-5">
               {variant === "full" && methods.length > 1 ? (
                 <div className="grid gap-1">
@@ -556,7 +557,7 @@ export function WithdrawCashFlow({
               ) : null}
 
               <div className="grid gap-2">
-                <h2 className="text-[15px] font-semibold leading-5">Where should the money go?</h2>
+                <h2 className="type-section-label px-0.5">Where should the money go?</h2>
                 {methodDestinations.length > 0 ? (
                   <MethodGroup label="Destination">
                     {methodDestinations.map((item) => (
@@ -619,10 +620,10 @@ export function WithdrawCashFlow({
       {screen === "amount" ? (
         <>
           <CashierHeader title="Amount" subtitle={headerBalance} onBack={() => setScreen("destination")} onClose={closeButton} />
-          <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
+          <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
             <div className="grid gap-4">
-              <div className="grid gap-2.5 rounded-card bg-surface-2 p-3.5 ring-1 ring-hairline">
-                <div className="grid gap-1.5">
+              <div className="grid gap-3 rounded-card bg-surface-2 p-4 ring-1 ring-hairline">
+                <div className="grid gap-2">
                   <CurrencyAmountField
                     id={amountInputId}
                     label="Withdrawal amount"
@@ -683,7 +684,6 @@ export function WithdrawCashFlow({
                 <SummaryRow
                   label="Fee"
                   value={formatReceipt(amount > 0 ? fee : 0, currency, locale)}
-                  positive={fee === 0 && amount > 0}
                 />
                 <SummaryRow
                   label="Total deducted"
@@ -709,7 +709,7 @@ export function WithdrawCashFlow({
             onBack={processing ? undefined : () => setScreen("amount")}
             onClose={processing ? undefined : closeButton}
           />
-          <div className="cashier-push min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
+          <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
             <AmountDisplay value={reviewAmount} label="Withdrawal amount" />
             <SummaryList className="mt-6">
               <SummaryRow label="You withdraw" value={reviewAmount} />
@@ -753,9 +753,9 @@ export function WithdrawCashFlow({
                     <PaymentChip>
                       <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" />
                     </PaymentChip>
-                  ) : option.brand === "paypal" ? (
+                  ) : option.brand === "revolut" ? (
                     <PaymentChip>
-                      <PaymentPaypal variant="light" size={30} className="shrink-0" aria-hidden="true" />
+                      <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" />
                     </PaymentChip>
                   ) : (
                     <PaymentChip>

@@ -24,7 +24,7 @@ export function StatusBadge({ status, quiet = false }: { status: "pending" | "su
   }
 
   return (
-    <span className={cn("inline-flex h-auto items-center gap-2 rounded-full px-2 py-1 text-[12px] font-medium", content.pill)}>
+    <span className={cn("inline-flex h-auto items-center gap-2 rounded-full px-2 py-1 text-[12px] font-[var(--weight-medium)] leading-4 tracking-[0.005em]", content.pill)}>
       <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" />
       {content.label}
     </span>

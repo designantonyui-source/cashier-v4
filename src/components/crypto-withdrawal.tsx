@@ -227,9 +227,9 @@ export function CryptoWithdrawal({ balance, currency, savedAddresses, onSaveAddr
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 py-4">
         <div className="grid gap-4">
-          <p className="text-[13px] leading-5 text-muted-foreground">
+          <p className="type-section-label tabular-nums">
             Step {stepIndex} of 3 · {stepLabel}
           </p>
 
@@ -284,8 +284,8 @@ export function CryptoWithdrawal({ balance, currency, savedAddresses, onSaveAddr
                           <Wallet className="size-5" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[17px] font-medium leading-6">{item.name}</span>
-                          <span className="block truncate font-mono text-[13px] leading-5 text-muted-foreground">{shortenAddress(item.address)}</span>
+                          <span className="type-body-medium block">{item.name}</span>
+                          <span className="type-mono block truncate text-muted-foreground">{shortenAddress(item.address)}</span>
                         </span>
                         <SelectionIndicator selected={selectedAddressId === item.id} />
                       </button>
@@ -319,7 +319,7 @@ export function CryptoWithdrawal({ balance, currency, savedAddresses, onSaveAddr
                         aria-invalid={Boolean(addressError)}
                         inputClassName="font-mono text-[15px]"
                       />
-                      {addressError && <p className="text-xs text-danger" role="alert">{addressError}</p>}
+                      {addressError && <p className="type-caption text-danger" role="alert">{addressError}</p>}
                     </div>
                     <ActionButton onClick={saveAddress}>Save address</ActionButton>
                   </div>
@@ -335,9 +335,9 @@ export function CryptoWithdrawal({ balance, currency, savedAddresses, onSaveAddr
           {step === "amount" ? (
             <>
               <div className="grid gap-2 rounded-card bg-surface-2 p-4">
-                <p className="text-[13px] leading-5 text-muted-foreground">Withdrawal address</p>
-                <p className="break-all font-mono text-[15px] leading-6">{selectedAddress?.address ?? address}</p>
-                <p className="text-[13px] leading-5 text-muted-foreground">{network}</p>
+                <p className="type-section-label">Withdrawal address</p>
+                <p className="type-mono break-all text-[14px] leading-5">{selectedAddress?.address ?? address}</p>
+                <p className="type-caption text-muted-foreground">{network}</p>
               </div>
 
               <CryptoAmountPicker
@@ -366,10 +366,10 @@ export function CryptoWithdrawal({ balance, currency, savedAddresses, onSaveAddr
                       Rate expired
                     </p>
                     <p className="text-[13px] leading-5 text-muted-foreground">
-                      The price moved on while you were away. Update the rate to continue.
+                      This quote has expired. Refresh the rate to continue.
                     </p>
                     <ActionButton variant="secondary" size="md" fullWidth={false} onClick={refreshRate}>
-                      Update rate
+                      Refresh rate
                     </ActionButton>
                   </div>
                 ) : (
@@ -401,10 +401,10 @@ export function CryptoWithdrawal({ balance, currency, savedAddresses, onSaveAddr
           {step === "review" ? (
             <>
               <div className="grid gap-2 rounded-card bg-surface-2 p-4">
-                <p className="text-[13px] leading-5 text-muted-foreground">Withdraw to</p>
-                <p className="text-[17px] font-medium leading-6">{selectedAddress?.name ?? "New address"}</p>
-                <p className="break-all font-mono text-[13px] leading-5 text-muted-foreground">{selectedAddress?.address ?? address}</p>
-                <p className="text-[13px] leading-5 text-muted-foreground">{asset} · {network}</p>
+                <p className="type-section-label">Withdraw to</p>
+                <p className="type-body-medium">{selectedAddress?.name ?? "New address"}</p>
+                <p className="type-mono break-all text-muted-foreground">{selectedAddress?.address ?? address}</p>
+                <p className="type-caption text-muted-foreground">{asset} · {network}</p>
               </div>
 
               <SummaryList>

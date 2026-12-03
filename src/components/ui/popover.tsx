@@ -42,7 +42,7 @@ function PopoverTrigger({
     (node: HTMLElement | null) => {
       registerTrigger(node)
       if (typeof ref === "function") {
-        ref(node)
+        ref(node as HTMLButtonElement | null)
       } else if (ref && "current" in ref) {
         ;(ref as React.MutableRefObject<HTMLElement | null>).current = node
       }

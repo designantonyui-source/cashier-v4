@@ -4,10 +4,10 @@
 
 A dark cashier system for adding and withdrawing cash, derived from Phantom iOS’s **Adding funds** flow. It is implemented in the existing React/Storybook app and scoped to `.cashier-ds`, so the current cashier can migrate deliberately rather than all at once.
 
-- **Source flow:** Phantom iOS “Adding funds” on Mobbin, 10 screens, captured locally in [`reference/phantom/01.jpg`](reference/phantom/01.jpg)–[`10.jpg`](reference/phantom/10.jpg).
+- **Source flow:** Phantom iOS “Adding funds” on Mobbin, 10 screens, used as the visual reference.
 - **Storybook:** `Cashier/Design system`, starting at `cashier-design-system--colour`.
 - **Reference harness:** [`src/components/cashier-ds/withdraw-cash-flow.tsx`](src/components/cashier-ds/withdraw-cash-flow.tsx).
-- **Screenshots:** [`reference/design-system/`](reference/design-system/).
+- **Screenshots:** produced from the Storybook stories.
 
 ---
 
@@ -116,29 +116,44 @@ Contrast, measured against the canvas unless noted:
 
 ### Typography
 
-| Role | Face | Size / line / tracking |
-| --- | --- | --- |
-| Money display | Instrument Serif 400 | `clamp(48px, 14vw, 64px)` / `0.94` / `-0.03em` |
-| Sheet title | Geist 600 | 22px / 28px / `-0.01em` |
-| Screen title | Geist 600 | 17px / 22px / `-0.01em` |
-| Section heading | Geist 600 | 17px / 24px |
-| Body | Geist 400 | 17px / 24px |
-| Secondary | Geist 400 | 15px / 20px |
-| Caption | Geist 400 | 13px / 18–20px |
-| Overline | Geist 500 | 11px / 14px / `0.08em`, uppercase |
+The cashier uses **Switzer** (Fontshare CDN, weights `400`, `500`, `600`, `700`, with `@fontsource-variable/onest` local fallback) for all UI, headings, and numeric amounts, paired with **IBM Plex Mono** (`@fontsource/ibm-plex-mono`, 400/500 with slashed zero `"zero" 1, "tnum" 1`) for transaction IDs, Polish IBANs, PESEL inputs, and crypto addresses. All text renders with `-webkit-font-smoothing: antialiased`, and all currency amounts, balances, limits, and OTP digits enforce `font-variant-numeric: tabular-nums`.
 
-Instrument Serif is an open-source stand-in for Phantom’s display face. If exact brand fidelity is required, license the brand face and keep the same scale and line-height so the layout does not reflow.
+Unified zinc ink palette (light `.cashier-paper`): primary `#18181B`, secondary & section labels `#71717A`, tertiary captions & muted decimals `#A1A1AA` (dark `.cashier-ds`: `#F4F4F5` / `#A1A1AA` / `#71717A`).
 
-Money uses `Intl.NumberFormat` with `currencyDisplay: "narrowSymbol"`, except PLN which always uses `"code"` so entry and receipt share one affix (`10 PLN`, `50,00 PLN`). The reference is USD/en-US. Entry hides cents for whole values; review always shows two decimals so the total remains unambiguous.
+| Role | Utility | Face | Size / line / tracking | Weight |
+| --- | --- | --- | --- | --- |
+| Display money | `.type-money-xl` | Switzer | `clamp(42px, 12vw, 56px)` / `1.05` / `-0.035em` | `600` |
+| Hero balance | `.type-money-lg` | Switzer | `34px` / `1.1` / `-0.035em` (`,00 PLN` `24px` `500` `#A1A1AA`) | `600` |
+| Screen / sheet title | `.type-title` | Switzer | `20px` / `26px` / `-0.02em` | `600` |
+| Top header title | `.type-headline` | Switzer | `16px` / `22px` / `-0.015em` | `600` |
+| Card / row title | `.type-body-medium` | Switzer | `15px` / `20px` / `-0.015em` | `600` |
+| Primary CTA & active tab | `ActionButton` / `SegmentedTabs` | Switzer | `14.5px` / `20px` / `-0.01em` | `600` (inactive `500`) |
+| Section label | `.type-section-label` | Switzer | `13px` / `18px` / `-0.005em` (`#71717A`, `8px` bottom gap) | `500` |
+| Subtitle & helper | `.type-subtitle` | Switzer | `13px` / `1.35` / `0em` (`#71717A`) | `400` |
+| Micro caption & limit | `.type-caption` | Switzer | `12px` / `1.4` / `0em` (`#71717A`) | `400` |
+| Monospace data | `.type-mono` | IBM Plex Mono | `12px` / `18px` / `+0.01em`, slashed `0` | `400` / `500` |
+
+Money surfaces use `<MoneyText />` for consistent internal hierarchy: whole digits carry full contrast, fractional decimals step softer on hero displays, currency codes (`PLN`) step smaller with `+0.03–0.04em` tracking, and withdrawals use the true typographic minus sign (`−`, `U+2212`).
+
+Money uses `Intl.NumberFormat` with `currencyDisplay: "narrowSymbol"`, except PLN which always uses `"code"` so entry and receipt share one affix (`10 PLN`, `50,00 PLN`). Entry hides cents for whole values; review always shows two decimals so the total remains unambiguous.
 
 ### Space and shape
 
-- Space comes from the library scale (Tailwind `--spacing: 0.25rem` = 4px); use integer steps only (4/8/12/16/20/24/28/32/40/48/56/64px). Half-steps (6/10/14px) and arbitrary off-grid values break the rhythm and are not used in cashier components. Base unit: 4px; layout rhythm: 8px.
-- Widget: max 400px wide; 20px horizontal gutters; 64px header.
-- Card padding: 16px; sheet padding: 20px; sheet bottom inset: 24px.
-- Radii: control 16px, card 16px, sheet 28px; actions are full pills.
-- Sheet: top corners 28px, grabber 36 × 4px, maximum height 86% of the widget.
-- Depth: no elevation on cards or buttons; sheet uses a 60% black scrim plus a top shadow; toast uses a soft shadow so it clears the canvas.
+- **4px spacing grid** (Tailwind `--spacing: 0.25rem`): use integer steps (`4 / 8 / 12 / 16 / 20 / 24px`) — zero arbitrary `14px` / `10px` or half-step card paddings.
+  - Screen horizontal gutters: `20px` (`px-5`).
+  - Between major sections (Hero ↔ Pending withdrawals ↔ Bonus ↔ Recent deposits ↔ Methods): `20px` (`gap-5`).
+  - Section label → content (all sections, including horizontal strips): `8px` (`gap-2`).
+  - Stacked sibling cards / chips / actions: `8px` (`gap-2`).
+  - Standard card padding: `16px` (`p-4`) for panels/receipts/notices; `16px × 12px` (`px-4 py-3`) for compact interactive rows (`MethodRow`, `ExtendableStatusBar`, `WelcomeBonusOffer`, `StatusToast`).
+- **Unified concentric radius ladder** (`src/styles/cashier-ds.css`):
+  - `--radius-sheet`: `24px` (`rounded-sheet` / `rounded-t-sheet`) — desktop widget shell & bottom sheets.
+  - `--radius-card`: `16px` (`rounded-card`) — every card, grouped list, notice, receipt, and form panel (inner concentric border: `calc(var(--radius-card) - 1px)`).
+  - `--radius-control`: `12px` (`rounded-control`) — inputs, sheet pickers, OTP code cells, keypad keys, limit banners, nested progress boxes.
+  - `--radius-chip`: `8px` (`rounded-chip`) — payment brand chips (`50 × 32px`), square checkboxes.
+  - `--radius-badge`: `6px` (`rounded-badge`) — `18+` compliance badge and micro tags.
+  - `rounded-full` — primary/secondary pill buttons, segmented tabs, quick-amount chips, switches, status pills.
+- Sheet: top corners `24px`, maximum height 86% of the widget.
+- Depth: no elevation on cards or buttons; sheet uses a 65% black scrim plus a top shadow; toast uses a soft shadow so it clears the canvas.
 
 #### Height scale
 
@@ -395,10 +410,8 @@ This is the pattern shown in `EntryPattern`. The live deposit flow in `src/App.t
 | `src/components/cashier-ds/withdraw-cash-flow.tsx` | Interactive withdrawal flow |
 | `src/components/cashier-ds/money.ts` | Money formatting and input helpers |
 | `src/stories/design-system.stories.tsx` | Storybook documentation and specimens |
-| `src/index.css` | Loads Geist + Instrument Serif + the design-system stylesheet |
+| `src/index.css` | Loads Onest Variable + IBM Plex Mono + the design-system stylesheet |
 | `.storybook/preview.tsx` | Applies `.cashier-ds` to all `Cashier/*` stories; full-bleed for Screens and Design system, padded for docs stories |
-| `reference/phantom/` | Source flow captures |
-| `reference/design-system/` | Historical reference-flow screenshots |
 
 ### Scoping
 
@@ -470,15 +483,11 @@ Browser interaction checks performed against the withdrawal flow:
 - Reduced-motion rendering.
 - Storybook static build served locally for screenshot capture.
 
-Final screenshots:
-
-`reference/design-system/flow-hub.png`, `flow-amount-empty.png`, `flow-amount-filled.png`, `flow-method-sheet.png`, `flow-review.png`, `flow-processing.png`, `flow-success.png`, `amount-entry.png`, `sheet.png`, `entry-pattern.png`, `choice-cards.png`.
-
 ---
 
 ## 11. Known limitations and open work
 
-- **Reference access:** the exact supplied Mobbin flow URL redirected to login in the in-app browser. The analysis used the closest authenticated Mobbin “Adding funds” result (`87368582-67da-4ae7-9f20-73b85432f14f`, 10 screens). The local JPGs are the visual source of record.
+- **Reference access:** the exact supplied Mobbin flow URL redirected to login in the in-app browser. The analysis used the closest authenticated Mobbin “Adding funds” result (`87368582-67da-4ae7-9f20-73b85432f14f`, 10 screens) as the visual source of record.
 - **Fees and timing are illustrative.** The card fee (3%), bank fee (2%), min/max, and 1.1s processing delay are reference values, not production policy.
 - **Withdrawal flow uses PLN/pl-PL.** Currency and locale are fixed in that harness. Locale-aware minor units, decimal separators, and RTL layouts are not implemented.
 - **Crypto is not fully implemented.** The choice card is visual; the prototype shows an illustrative address, QR, and network selector. Production needs real provider data.

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { CardFields, MethodDetails, MethodList, PaymentStatusPanel, methods as cashierMethods, type Transaction } from '@/App'
 
-const meta: Meta = { title: 'Cashier/Payment components' }
+const meta: Meta = { title: 'Components/Payment Forms' }
 export default meta
 type Story = StoryObj
 const methods = ['blik', 'bank-transfer', 'card'].map(id => cashierMethods.fiat.find(method => method.id === id)!)

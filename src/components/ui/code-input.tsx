@@ -40,13 +40,18 @@ export function CodeInput({
   }
 
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid w-full gap-2.5", className)}>
       {label ? (
-        <Label htmlFor={id} className="text-[12px] font-medium leading-4 text-muted-foreground">
+        <Label htmlFor={id} className="text-left text-[12px] font-medium leading-4 text-muted-foreground">
           {label}
         </Label>
       ) : null}
-      <div className={cn("relative flex w-full items-center", size === "sm" ? "gap-3" : "gap-4")}>
+      <div
+        className={cn(
+          "relative mx-auto flex w-full items-center",
+          size === "sm" ? "max-w-[336px] gap-5" : "max-w-[388px] gap-6",
+        )}
+      >
         <input
           id={id}
           type="text"
@@ -87,14 +92,14 @@ export function CodeInput({
                 <div
                   key={idx}
                   className={cn(
-                    "flex items-center justify-center bg-surface-3 font-semibold tabular-nums text-foreground transition-colors duration-75",
-                    size === "sm" ? "h-12 rounded-[12px] text-[18px] leading-6" : "h-14 rounded-[14px] text-[22px] leading-7",
+                    "aspect-square flex w-full items-center justify-center bg-white font-semibold tracking-[-0.015em] tabular-nums text-foreground transition-[border-color,box-shadow,background-color] duration-75 dark:bg-surface-1",
+                    size === "sm" ? "rounded-control text-[19px] leading-6" : "rounded-control text-[22px] leading-7",
                     disabled && "opacity-45",
                     error
-                      ? "ring-[1.5px] ring-danger"
+                      ? "border-[1.5px] border-danger shadow-[0_0_0_3px_rgba(225,45,78,0.12)]"
                       : isActive
-                        ? "ring-2 ring-ring"
-                        : "ring-1 ring-hairline-strong",
+                        ? "border-[1.5px] border-primary ring-[3px] ring-ring/20"
+                        : "border border-[#E2E5EC] dark:border-hairline-strong",
                   )}
                 >
                   {char ? (

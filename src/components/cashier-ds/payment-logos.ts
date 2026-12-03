@@ -1,6 +1,6 @@
 import type { ComponentType } from "react"
 import { CreditCard, Landmark, Wallet, Coins } from "lucide-react"
-import { PaymentBlik, PaymentPaypal } from "@tabler/payments-react"
+import { PaymentBlik } from "@tabler/payments-react"
 
 /**
  * Payment-method logos for the Polish market.
@@ -20,7 +20,7 @@ export type PaymentLogoId =
   | "blik" | "p24" | "tpay" | "dotpay" | "bank-transfer" | "sepa"
   | "card" | "visa" | "mastercard"
   | "trustly" | "rapid-transfer"
-  | "skrill" | "neteller" | "paypal" | "muchbetter" | "jeton" | "mifinity" | "payz"
+  | "skrill" | "neteller" | "revolut" | "muchbetter" | "jeton" | "mifinity" | "payz"
   | "applepay" | "googlepay"
   | "paysafecard" | "neosurf"
   | "crypto" | "binance-pay"
@@ -29,7 +29,7 @@ type Logo = {
   /** Path under /public, self-hosted. */
   src?: string
   /** tabler payments React component, when available. */
-  component?: ComponentType<{ variant?: "color" | "light" | "dark"; size?: number; className?: string }>
+  component?: ComponentType<{ variant?: "light" | "dark"; size?: number; className?: string }>
   /** lucide fallback when neither src nor component resolves. */
   fallback: ComponentType<{ size?: number; className?: string }>
   /** true when the wordmark is wide rather than square. */
@@ -50,7 +50,7 @@ const logos: Record<PaymentLogoId, Logo> = {
   "rapid-transfer": { src: "/payment-logos/rapid-transfer.svg", fallback: Landmark, wide: true },
   skrill: { src: "/payment-logos/skrill.svg", fallback: Wallet, wide: true },
   neteller: { src: "/payment-logos/neteller.svg", fallback: Wallet, wide: true },
-  paypal: { src: "/payment-logos/paypal.svg", component: PaymentPaypal, fallback: Wallet, wide: true },
+  revolut: { src: "/payment-logos/revolut.svg", fallback: Wallet },
   muchbetter: { src: "/payment-logos/muchbetter.svg", fallback: Wallet, wide: true },
   jeton: { src: "/payment-logos/jeton.svg", fallback: Wallet, wide: true },
   mifinity: { src: "/payment-logos/mifinity.svg", fallback: Wallet, wide: true },

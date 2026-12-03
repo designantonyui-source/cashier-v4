@@ -18,7 +18,9 @@
 }
 
 @theme inline {
-  --font-display: "Inter Variable", sans-serif;
+  --font-display: var(--brand-font-display, "Switzer", "Onest Variable", -apple-system, BlinkMacSystemFont, sans-serif);
+  --font-sans: var(--brand-font-sans, "Switzer", "Onest Variable", -apple-system, BlinkMacSystemFont, sans-serif);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -32,9 +34,12 @@
   --color-danger-surface: var(--danger-surface);
   --color-text-tertiary: var(--text-tertiary);
 
-  --radius-card: 20px;
-  --radius-control: 20px;
-  --radius-sheet: 24px;
+  /* Unified radius ladder (brand-overridable concentric scale) */
+  --radius-sheet: var(--brand-radius-sheet, 24px);
+  --radius-card: var(--brand-radius-card, 16px);
+  --radius-control: var(--brand-radius-control, 12px);
+  --radius-chip: var(--brand-radius-chip, 8px);
+  --radius-badge: var(--brand-radius-badge, 6px);
 }
 
 .cashier-ds,
@@ -42,13 +47,13 @@
 .dark .cashier-ds {
   color-scheme: dark;
 
-  /* Base — Electric Violet: navy-black canvas with cool-tinted surfaces */
+  /* Base — Electric Violet: navy-black canvas with calm zinc ink */
   --background: #0a0a14;
-  --foreground: #f0f0fa;
+  --foreground: #f4f4f5;
   --card: #14141f;
-  --card-foreground: #f0f0fa;
+  --card-foreground: #f4f4f5;
   --popover: #1e1e2e;
-  --popover-foreground: #f0f0fa;
+  --popover-foreground: #f4f4f5;
 
   /* Surfaces — blue-violet undertones give depth and hierarchy */
   --surface-1: #14141f;
@@ -58,8 +63,8 @@
   --hairline-strong: rgb(180 180 255 / 0.14);
 
   /* Text */
-  --muted-foreground: #9b9bb4;
-  --text-tertiary: #6e6e8a;
+  --muted-foreground: #a1a1aa;
+  --text-tertiary: #71717a;
 
   /* Action — electric violet accent + Figma button tokens */
   --primary: #8b5cf6;
@@ -70,14 +75,14 @@
   --accent: var(--surface-2);
   --accent-foreground: var(--foreground);
 
-  /* Button tokens (Brand electric violet AA 5.7:1) */
+  /* Button tokens (Brand electric violet AA 5.7:1 + cool indigo-slate secondary) */
   --button-bg-primary: #7c3aed;
   --button-bg-primary-hover: #8b5cf6;
   --button-text-primary: #ffffff;
-  --button-bg-secondary: #2e2f33;
-  --button-bg-secondary-hover: #393b40;
-  --button-text-secondary: rgb(255 255 255 / 0.88);
-  --button-bg-disabled: #2e2f33;
+  --button-bg-secondary: #242538;
+  --button-bg-secondary-hover: #2e3047;
+  --button-text-secondary: rgb(245 245 255 / 0.92);
+  --button-bg-disabled: #232436;
 
   /* Supporting shadcn tokens */
   --secondary: var(--surface-2);
@@ -87,30 +92,38 @@
   --input: var(--hairline-strong);
   --ring: #8b5cf6;
 
-  /* Status */
-  --success: #34d399;
-  --fee-free: #34d399;
-  --success-surface: rgb(52 211 153 / 0.14);
-  --warning: #fbbf24;
-  --warning-surface: rgb(251 191 36 / 0.14);
-  --destructive: #fb7185;
-  --danger: #fb7185;
-  --danger-surface: rgb(251 113 133 / 0.14);
+  /* Status — fresh mint #55C776, bright amber, coral rose */
+  --success: #55c776;
+  --fee-free: #55c776;
+  --success-surface: rgb(85 199 118 / 0.14);
+  --warning: #ffaa33;
+  --warning-surface: rgb(255 170 51 / 0.14);
+  --destructive: #ff5c77;
+  --danger: #ff5c77;
+  --danger-surface: rgb(255 92 119 / 0.14);
   --error-surface: var(--danger-surface);
 
   --radius: 1rem;
   --header-btn-bg: rgb(255 255 255 / 0.08);
   --header-btn-bg-hover: rgb(255 255 255 / 0.14);
-  --surface-glow: radial-gradient(115% 260px at 50% -16px, rgb(139 92 246 / 0.24) 0%, rgb(124 58 237 / 0.08) 52%, transparent 100%);
+  --surface-glow: none;
   --surface-shadow: 0 40px 100px -32px rgb(0 0 0 / 0.9);
   --shadow-soft: 0 2px 5px 0 rgb(33 34 36 / 0.17);
   --shadow-medium: 0 8px 24px -6px rgb(33 34 36 / 0.22);
 
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(139 92 246 / 0.08) 0%, transparent 60%),
-    var(--background);
+  /* Typography weight tokens */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  background: var(--background);
   color: var(--foreground);
-  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-kerning: normal;
 }
 
 .cashier-ds ::selection {
@@ -125,24 +138,24 @@
 .cashier-paper {
   color-scheme: light;
 
-  /* Base — white canvas, light gray surfaces, violet primary kept from dark */
+  /* Base — white canvas, unified zinc ink palette (#18181B / #71717A / #A1A1AA) */
   --background: #ffffff;
-  --foreground: #0d0d14;
+  --foreground: #18181b;
   --card: #f5f7f9;
-  --card-foreground: #0d0d14;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #0d0d14;
+  --popover-foreground: #18181b;
 
   /* Surfaces */
   --surface-1: #ffffff;
   --surface-2: #f5f7f9;
   --surface-3: #e9edf1;
-  --hairline: rgb(13 13 20 / 0.08);
-  --hairline-strong: rgb(13 13 20 / 0.16);
+  --hairline: rgb(24 24 27 / 0.08);
+  --hairline-strong: rgb(24 24 27 / 0.16);
 
   /* Text */
-  --muted-foreground: #5c6470;
-  --text-tertiary: #8a919c;
+  --muted-foreground: #71717a;
+  --text-tertiary: #a1a1aa;
 
   /* Action — electric violet accent + Figma Light button tokens */
   --primary: #8b5cf6;
@@ -153,14 +166,14 @@
   --accent: var(--surface-2);
   --accent-foreground: var(--foreground);
 
-  /* Button tokens (Brand electric violet AA 5.7:1) */
+  /* Button tokens (Brand electric violet AA 5.7:1 + crisp cool-gray secondary) */
   --button-bg-primary: #7c3aed;
   --button-bg-primary-hover: #6d28d9;
   --button-text-primary: #ffffff;
-  --button-bg-secondary: #edeff2;
-  --button-bg-secondary-hover: #f5f7f9;
-  --button-text-secondary: rgb(0 0 0 / 0.86);
-  --button-bg-disabled: #f5f7f9;
+  --button-bg-secondary: #eff1f6;
+  --button-bg-secondary-hover: #e5e8f0;
+  --button-text-secondary: #18181b;
+  --button-bg-disabled: #f3f4f8;
 
   /* Supporting shadcn tokens */
   --secondary: var(--surface-2);
@@ -170,30 +183,154 @@
   --input: var(--hairline-strong);
   --ring: #8b5cf6;
 
-  /* Status — AA-safe on white */
-  --success: #067647;
-  --fee-free: #059669;
-  --success-surface: rgb(6 118 71 / 0.12);
-  --warning: #b54708;
-  --warning-surface: rgb(181 71 8 / 0.12);
-  --destructive: #b42318;
-  --danger: #b42318;
-  --danger-surface: rgb(180 35 24 / 0.12);
+  /* Status — #55C776 hue-matched fresh mint + warm amber + crisp coral-crimson */
+  --success: #1f9d49;
+  --fee-free: #1f9d49;
+  --success-surface: rgb(85 199 118 / 0.16);
+  --warning: #cc6d00;
+  --warning-surface: rgb(255 170 51 / 0.16);
+  --destructive: #e12d4e;
+  --danger: #e12d4e;
+  --danger-surface: rgb(255 92 119 / 0.14);
   --error-surface: var(--danger-surface);
 
   --radius: 1rem;
   --header-btn-bg: rgb(255 255 255 / 0.8);
   --header-btn-bg-hover: rgb(255 255 255 / 0.96);
-  --surface-glow: radial-gradient(115% 250px at 50% -16px, rgb(124 58 237 / 0.13) 0%, rgb(139 92 246 / 0.05) 52%, transparent 100%);
+  --surface-glow: none;
   --surface-shadow: 0 24px 64px -24px rgb(13 13 20 / 0.18);
   --shadow-soft: 0 2px 5px 0 rgb(33 34 36 / 0.17);
   --shadow-medium: 0 4px 16px -4px rgb(13 13 20 / 0.08);
 
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(139 92 246 / 0.05) 0%, transparent 60%),
-    var(--background);
+  /* Light-surface optical weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  background: var(--background);
   color: var(--foreground);
-  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+}
+
+/* Swiss-minimalist typography scale — World App-inspired calm hierarchy */
+@utility type-money-xl {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 12vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility type-money-lg {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
+}
+
+@utility type-title {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+@utility type-headline {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+@utility type-body {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+}
+
+@utility type-body-medium {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+@utility type-subhead {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+}
+
+@utility type-subhead-medium {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+@utility type-section-label {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.005em;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+@utility type-subtitle {
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+@utility type-caption {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+@utility type-micro {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+@utility type-overline {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+@utility type-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+.cashier-ds .font-mono,
+.cashier-paper .font-mono {
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
+  font-feature-settings: "zero" 1, "tnum" 1;
 }
 
 .cashier-paper ::selection {
@@ -280,11 +417,10 @@
   animation: cashier-pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Grouped list styling with full-width row dividers */
+/* Grouped list styling with light inset row dividers aligned to text start */
 .method-inset-group > button,
 .method-inset-group > div {
   border-radius: 0;
-  background: transparent;
 }
 
 .method-inset-group > button + button,
@@ -296,10 +432,15 @@
 .method-inset-group > div + div::before {
   content: "";
   position: absolute;
-  left: 0;
+  left: 78px;
   right: 0;
   top: 0;
   height: 1px;
-  background: var(--hairline);
+  background: #f1f3f5;
   pointer-events: none;
+}
+
+.dark .method-inset-group > button + button::before,
+.dark .method-inset-group > div + div::before {
+  background: var(--hairline);
 }

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, Clock } from "lucide-react"
+import { Check, Clock, X } from "lucide-react"
 import { blikCopy, type CashierLocale } from "@/blik-copy"
 import { isCryptoCreditPending } from "@/lib/crypto-progress"
 
@@ -16,17 +16,35 @@ export function DepositTimelineStep({ title, detail, state, connector = false, c
   current?: boolean
 }) {
   const mutedTitle = state === "upcoming" || state === "unreached"
-  const stopped = state === "failed" || state === "canceled"
-  return <li aria-current={current ? "step" : undefined} className="relative flex gap-3 pb-4 last:pb-0">
-    {connector && <span className={`absolute bottom-0 left-[10px] top-6 w-px -translate-x-1/2 ${connectorComplete ? "bg-success/60" : "bg-border"}`} aria-hidden="true" />}
-    <span className="relative z-10 flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
-      {state === "complete" ? <CircleCheck className={`size-5 ${mutedComplete ? "text-muted-foreground" : "text-success"}`} />
-        : stopped ? <CircleX className={`size-5 ${state === "canceled" ? "text-muted-foreground" : "text-destructive"}`} />
-        : state === "current" ? <Clock className="size-5 text-warning" />
-        : state === "expired" ? <Clock className="size-5 text-muted-foreground" />
-        : <span className="size-4 rounded-full border-2 border-text-tertiary" />}
+  return <li aria-current={current ? "step" : undefined} className="relative flex gap-3 pb-3 last:pb-0">
+    {connector && <span className={`absolute bottom-[2px] left-[12px] top-[24px] w-[1.5px] -translate-x-1/2 rounded-full ${connectorComplete ? "bg-success/45" : "bg-[#E5E7EB] dark:bg-hairline-strong"}`} aria-hidden="true" />}
+    <span className="relative z-10 flex h-[22px] w-6 shrink-0 items-center justify-center" aria-hidden="true">
+      {state === "complete" ? (
+        <span className={`flex size-[22px] items-center justify-center rounded-full ${mutedComplete ? "bg-surface-3 text-muted-foreground" : "bg-success-surface text-success"}`}>
+          <Check className="size-3.5 stroke-[2.5]" />
+        </span>
+      ) : state === "failed" ? (
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-danger-surface text-danger">
+          <X className="size-3.5 stroke-[2.5]" />
+        </span>
+      ) : state === "canceled" ? (
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-surface-3 text-muted-foreground">
+          <X className="size-3.5 stroke-[2.5]" />
+        </span>
+      ) : state === "current" ? (
+        <span className="relative flex size-[22px] items-center justify-center rounded-full bg-[#FEF3C7] dark:bg-warning-surface">
+          <span className="absolute size-2 rounded-full bg-[#D97706]/45 motion-safe:animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite] dark:bg-warning/40" />
+          <span className="relative size-2 rounded-full bg-[#D97706] dark:bg-warning" />
+        </span>
+      ) : state === "expired" ? (
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-surface-3 text-muted-foreground">
+          <Clock className="size-3.5" />
+        </span>
+      ) : (
+        <span className="size-5 rounded-full border-[1.5px] border-[#D1D5DB] bg-white dark:border-hairline-strong dark:bg-surface-2" />
+      )}
     </span>
-    <span className="grid min-w-0 gap-1"><span className={`text-sm leading-5 ${state === "current" ? "font-semibold" : "font-medium"} ${mutedTitle ? "text-muted-foreground" : "text-foreground"}`}>{title}</span>{detail ? <span className="text-xs leading-4 text-muted-foreground">{detail}</span> : null}</span>
+    <span className="grid min-w-0 pt-0.5"><span className={`text-[14px] font-semibold leading-5 tracking-[-0.01em] ${mutedTitle ? "text-muted-foreground" : "text-foreground"}`}>{title}</span>{detail ? <span className="type-subtitle mt-0.5">{detail}</span> : null}</span>
   </li>
 }
 
