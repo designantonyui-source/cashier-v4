@@ -902,6 +902,8 @@ function readInitialParams(): {
   embed: boolean
   showControls: boolean
   showSwitcher: boolean
+  showComplianceFooter: boolean
+  chrome: "ios" | "none"
 } {
   const params = new URLSearchParams(window.location.search)
   const rawScenario = params.get("scenario")
@@ -922,6 +924,8 @@ function readInitialParams(): {
   const embed = params.get("embed") === "1" || params.get("embed") === "true"
   const showControls = params.get("controls") !== "0"
   const showSwitcher = params.get("switcher") === "1" || params.get("switcher") === "true"
+  const showComplianceFooter = params.get("footer") !== "0"
+  const chrome = params.get("chrome") === "ios" ? "ios" : "none"
   return {
     scenarioId: matched ? matched.id : SCENARIOS[0].id,
     theme: rawTheme === "light" ? "light" : "dark",
@@ -933,6 +937,8 @@ function readInitialParams(): {
     embed,
     showControls,
     showSwitcher,
+    showComplianceFooter,
+    chrome,
   }
 }
 
@@ -1006,6 +1012,30 @@ export function ScenarioExplorer() {
     if (activeGroup) setOpenGroups((prev) => (prev.has(activeGroup) ? prev : new Set(prev).add(activeGroup)))
   }, [activeId])
 
+  // Allow parent embeds to switch brand, theme, or scenario instantaneously without iframe reload
+  useEffect(() => {
+    if (!initial.embed) return
+    const handleMessage = (event: MessageEvent) => {
+      const data = event.data
+      if (!data || typeof data !== "object" || data.type !== "cashier-set") return
+      if (typeof data.brand === "string" && BRAND_PRESETS.some((b) => b.id === data.brand)) {
+        setBrand(data.brand as ExplorerBrand)
+      }
+      if (data.theme === "light" || data.theme === "dark") {
+        setTheme(data.theme)
+      }
+      if (typeof data.scenario === "string" && SCENARIOS.some((s) => s.id === data.scenario)) {
+        setActiveId(data.scenario)
+        setResetCount(0)
+        if (SCENARIOS.find((s) => s.id === data.scenario)?.group === "Bonuses") {
+          setBonusOn(true)
+        }
+      }
+    }
+    window.addEventListener("message", handleMessage)
+    return () => window.removeEventListener("message", handleMessage)
+  }, [initial.embed])
+
   useEffect(() => {
     const url = new URL(window.location.href)
     url.searchParams.set("scenario", activeScenario.id)
@@ -1019,6 +1049,7 @@ export function ScenarioExplorer() {
       url.searchParams.set("embed", "1")
       if (!initial.showControls) url.searchParams.set("controls", "0")
       if (initial.showSwitcher) url.searchParams.set("switcher", "1")
+      if (initial.chrome === "ios") url.searchParams.set("chrome", "ios")
     }
     window.history.replaceState(null, "", url.toString())
   }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset, initial.embed, initial.showControls, initial.showSwitcher])
@@ -1115,10 +1146,26 @@ export function ScenarioExplorer() {
   }, [activeScenario.props, resolvedPlatform, bonusOn, cardsPreset])
 
   if (initial.embed) {
+    const iosBar =
+      initial.chrome === "ios" ? (
+        <div
+          aria-hidden="true"
+          className="flex h-8 w-full shrink-0 items-center justify-between px-6 font-sans text-[12px] font-semibold text-foreground select-none"
+        >
+          <span>9:41</span>
+          <span className="inline-flex items-center gap-1.5">
+            <svg width="14" height="10" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.3" y="5" width="3" height="6" rx="1"/><rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/><rect x="13" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="13" height="10" viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.6-2a5.2 5.2 0 0 1 7.2 0l1.2-1.2a6.9 6.9 0 0 0-9.6 0l1.2 1.2zm-2.5-2.5a8.8 8.8 0 0 1 12.2 0L15.3 3.5a10.5 10.5 0 0 0-14.6 0l1.2 1.2z"/></svg>
+            <svg width="21" height="10" viewBox="0 0 25 12" fill="none"><rect x="0.7" y="0.7" width="20.6" height="10.6" rx="2.8" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2"/><rect x="2.5" y="2.5" width="17" height="7" rx="1.4" fill="currentColor"/><path d="M23 4.2v3.6a1.6 1.6 0 0 0 0-3.6z" fill="currentColor" fillOpacity="0.45"/></svg>
+          </span>
+        </div>
+      ) : null
+
     return (
       <div
         className={cn(
-          "flex min-h-svh w-full flex-col items-center justify-center",
+          "flex w-full flex-col items-center justify-center",
+          initial.chrome === "ios" ? "h-svh overflow-hidden" : "min-h-svh",
           initial.showControls ? "gap-3 p-3 sm:p-4" : "p-0",
           isDark ? "dark bg-[#09090D] text-[#F5F5FA]" : "bg-[#F4F7FA] text-[#111218]",
         )}
@@ -1288,14 +1335,17 @@ export function ScenarioExplorer() {
             "overflow-hidden transition-[width] duration-200",
             initial.showControls
               ? "rounded-sheet [&>main]:min-h-0 [&>main]:p-0 [&>main>section]:h-[760px] [&>main>section]:max-h-[calc(100svh-88px)] [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0"
-              : "w-full [&>main]:min-h-svh [&>main]:p-0 [&>main>section]:min-h-svh [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0",
+              : initial.chrome === "ios"
+                ? "flex h-svh w-full flex-col bg-background text-foreground [&>main]:min-h-0 [&>main]:h-auto [&>main]:flex-1 [&>main]:bg-transparent [&>main]:p-0 [&>main>section]:h-full [&>main>section]:min-h-0 [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:bg-transparent [&>main>section]:!ring-0 [&>main>section]:!shadow-none"
+                : "w-full [&>main]:min-h-svh [&>main]:p-0 [&>main>section]:min-h-svh [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0",
             initial.showControls &&
               (isDark
                 ? "ring-1 ring-hairline shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
                 : "shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)]"),
           )}
-          style={{ width: `${width}px`, maxWidth: "100%" }}
+          style={{ width: initial.showControls ? `${width}px` : "100%", maxWidth: "100%" }}
         >
+          {iosBar}
           {activeScenario.expressCopyProps ? (
             <ExpressCashierCopy
               key={`${activeScenario.id}-${resolvedPlatform}-${resetCount}`}
@@ -1307,6 +1357,7 @@ export function ScenarioExplorer() {
               key={`${activeScenario.id}-${resolvedPlatform}-${resetCount}`}
               platform={resolvedPlatform}
               {...resolvedScenarioProps}
+              hideComplianceFooter={!initial.showComplianceFooter}
             />
           )}
         </div>
@@ -1798,6 +1849,7 @@ export function ScenarioExplorer() {
                 key={`${activeScenario.id}-${resolvedPlatform}-${bonusOn}-${cardsPreset}-${resetCount}`}
                 platform={resolvedPlatform}
                 {...resolvedScenarioProps}
+                hideComplianceFooter={!initial.showComplianceFooter}
               />
             )}
           </div>

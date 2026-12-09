@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run build && npm run build-storybook -- -o dist/storybook",
+  "outputDirectory": "dist"
+}
