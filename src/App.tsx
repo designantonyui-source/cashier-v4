@@ -518,7 +518,7 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
   const settled = status === "success"
   const supportable = status === "failed" || status === "pending" || status === "unknown"
   const pendingFiat = isPending ? txn : null
-  const canCancel = Boolean(pendingFiat && pendingFiat.status === "pending" && (isWithdrawal || pendingFiat.cancelable) && onCancel && onCheckCancel)
+  const canCancel = Boolean(pendingFiat && pendingFiat.status === "pending" && pendingFiat.cancelable === true && onCancel && onCheckCancel)
   const statusLabel = status === "failed"
     ? "Failed"
     : status === "canceled"
@@ -554,11 +554,14 @@ export function HistoryRow({ item, expanded, onToggle, onViewStatus, onContactSu
           mode="home"
           title={`${rawAmount} ${isWithdrawal ? "withdrawal" : "deposit"}`}
           subtitle={
-            isWithdrawal && pendingFiat?.destination
-              ? `To ${pendingFiat.destination} · ${pendingLabel}`
-              : pendingFiat?.method
-                ? `${pendingFiat.method} · ${pendingLabel}`
-                : pendingLabel
+            <>
+              {isWithdrawal && pendingFiat?.destination ? (
+                <span>To {pendingFiat.destination} · </span>
+              ) : pendingFiat?.method ? (
+                <span>{pendingFiat.method} · </span>
+              ) : null}
+              <span className="font-medium text-warning">{pendingLabel}</span>
+            </>
           }
           ringTone="warning"
           expanded={expanded}
@@ -726,7 +729,7 @@ function TransactionHistory({ transactions, historyState, onRetry, expandedId, o
               type="button"
               aria-pressed={selected}
               onClick={() => { setFilter(option.id); setVisible(10) }}
-              className={selected ? "h-9 rounded-full bg-primary px-3 text-[13px] font-semibold tracking-[-0.005em] leading-5 tabular-nums text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" : "h-9 rounded-full bg-surface-2 px-3 text-[13px] font-medium tracking-[-0.005em] leading-5 tabular-nums text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
+              className={selected ? "h-9 rounded-[var(--radius-button,999px)] bg-primary px-3 text-[13px] font-semibold tracking-[-0.005em] leading-5 tabular-nums text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" : "h-9 rounded-[var(--radius-button,999px)] bg-surface-2 px-3 text-[13px] font-medium tracking-[-0.005em] leading-5 tabular-nums text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}
             >
               {option.label}
             </button>
@@ -1751,7 +1754,7 @@ export function QuickDepositSection({
           if (!method) return null
           const selected = selectedId === transaction.id
           const tileReward =
-            bonusOffer && !activeBonus && bonusOptedIn
+            bonusOffer && !activeBonus && bonusOptedIn && !bonusOffer.lockedReason
               ? calculateBonusReward(bonusOffer, transaction.amount)
               : 0
           const tileTag =
@@ -1793,7 +1796,7 @@ export function QuickDepositSection({
                   {formatMoney(transaction.amount, transaction.currency, CASHIER_LOCALE)}
                 </span>
                 {tileReward > 0 && (
-                  <RewardPill label={formatMoney(tileReward, transaction.currency, CASHIER_LOCALE)} />
+                  <RewardPill label={`+${formatMoney(tileReward, transaction.currency, CASHIER_LOCALE)}`} />
                 )}
               </span>
             </button>
@@ -2015,10 +2018,8 @@ export function MethodDetails({
         )}
       </FormCard>
 
-      {/* 2. Bonus card — before auth for card/bank, after auth for BLIK. */}
-      {bonusSlot && bonusPlacement === "before-auth" ? (
-        <FormCard>{bonusSlot}</FormCard>
-      ) : null}
+      {/* 2. Bonus card — right below Amount so reward & min-deposit rules sit with amount selection. */}
+      {bonusSlot && bonusPlacement === "before-auth" ? bonusSlot : null}
 
       {/* 3. Authorization card */}
       {hasAuthSection ? (
@@ -2122,9 +2123,7 @@ export function MethodDetails({
         />
       )}
 
-      {bonusSlot && bonusPlacement === "after-auth" ? (
-        <FormCard>{bonusSlot}</FormCard>
-      ) : null}
+      {bonusSlot && bonusPlacement === "after-auth" ? bonusSlot : null}
 
       {/* 4. Receipt summary (shown only when fee applies or on withdrawals) */}
       {showReceiptSummary && amounts && (
@@ -2510,7 +2509,7 @@ export function ExtendableStatusBar({
                 {cancelable && onCancel && onCheckCancel ? (
                   <CancelDepositAction
                     visible
-                    variant={direction === "withdrawal" ? "primary" : "danger"}
+                    variant="danger"
                     size="md"
                     fullWidth
                     direction={direction}
@@ -3202,9 +3201,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
     mode === "withdrawal"
       ? effectiveLicenseMode === "pl-licensed"
         ? plLicensedWithdrawalMethods.filter(
-            (method) =>
-              (method.id !== "card" || hasEligibleWithdrawalCard || initialMethod === "card") &&
-              (method.id !== "express-elixir" || initialMethod === "express-elixir"),
+            (method) => method.id !== "card" || hasEligibleWithdrawalCard || initialMethod === "card",
           )
         : withdrawalMethods.filter(
             (method) =>
@@ -3249,7 +3246,11 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const remainingDailyLimit = dailyDepositLimit !== undefined ? Math.max(0, dailyDepositLimit - todayDeposited) : undefined
   const openRepeatTransaction = recentDeposits.find((transaction) => transaction.id === repeatForm?.id)
   const openRepeatMethod = openRepeatTransaction ? methods.fiat.find((candidate) => candidate.name === openRepeatTransaction.method && (candidate.regions?.includes(region) ?? true)) : undefined
-  const openRepeatLimits = getMethodLimits(openRepeatMethod, "deposit", effectiveLicenseMode)
+  const isPlTempAccount = effectiveLicenseMode === "pl-licensed" && kycState !== "verified"
+  const rawOpenRepeatLimits = getMethodLimits(openRepeatMethod, "deposit", effectiveLicenseMode)
+  const openRepeatLimits = isPlTempAccount
+    ? { ...rawOpenRepeatLimits, max: Math.min(rawOpenRepeatLimits.max, 5000) }
+    : rawOpenRepeatLimits
   const openRepeatParsed = repeatForm && openRepeatTransaction
     ? Number(normalizeAmountInput(repeatForm.amount, CASHIER_LOCALE, currencyExponent(openRepeatTransaction.currency)) || "0")
     : 0
@@ -3284,7 +3285,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   )
   const openRepeatSubmitDisabled = !openRepeatAmountValid || !openRepeatConfirmationReady
   const openRepeatBonusReward =
-    openRepeatAmountValid && bonusOffer && !activeBonus && bonusOptedIn
+    openRepeatAmountValid && bonusOffer && !activeBonus && bonusOptedIn && !bonusOffer.lockedReason
       ? calculateBonusReward(bonusOffer, openRepeatParsed)
       : 0
   const openRepeatCtaLabel = openRepeatMethod
@@ -3293,7 +3294,6 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const canonicalAmount = normalizeAmountInput(amount, CASHIER_LOCALE, currencyExponent(currency))
   const parsedAmount = Number(canonicalAmount || "0")
   const amountSyntaxValid = new RegExp(`^\\d+(?:\\.\\d{0,${currencyExponent(currency)}})?$`).test(canonicalAmount)
-  const isPlTempAccount = effectiveLicenseMode === "pl-licensed" && kycState !== "verified"
   const { min: methodMin, max: rawMethodMax } = getMethodLimits(selectedMethod, mode, effectiveLicenseMode)
   const methodMax = mode === "deposit" && isPlTempAccount ? Math.min(rawMethodMax, 5000) : rawMethodMax
   const feeRate = getMethodFeeRate(selectedMethod, mode, effectiveLicenseMode)
@@ -3316,7 +3316,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   const emptyWithdrawal =
     mode === "withdrawal" &&
     paymentStatus === "idle" &&
-    (!hasSuccessfulDeposit || balance <= 0)
+    ((!hasSuccessfulDeposit && !(initialBalance && initialBalance > 0)) || balance <= 0)
   const amountValid =
     amountSyntaxValid &&
     parsedAmount >= methodMin &&
@@ -3451,7 +3451,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         }
       : null
     const shouldSaveOneClick = selectedMethod.flow === "blik" && !blikOneClickReady && blikOneClick
-    const bonusAwarded = bonusOffer && !activeBonus && bonusOptedIn
+    const bonusAwarded = bonusOffer && !activeBonus && bonusOptedIn && !bonusOffer.lockedReason
       ? calculateBonusReward(bonusOffer, parsedAmount)
       : 0
     setTransactions((current) => [
@@ -3754,7 +3754,10 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         : method.flow === "bank"
           ? Boolean(repeatForm.bank)
           : true
-    const repeatLimits = getMethodLimits(method, "deposit", effectiveLicenseMode)
+    const rawRepeatLimits = getMethodLimits(method, "deposit", effectiveLicenseMode)
+    const repeatLimits = isPlTempAccount
+      ? { ...rawRepeatLimits, max: Math.min(rawRepeatLimits.max, 5000) }
+      : rawRepeatLimits
     const repeatFeeRate = getMethodFeeRate(method, "deposit", effectiveLicenseMode)
     const repeatAmount = Number(normalizeAmountInput(repeatForm.amount, CASHIER_LOCALE, currencyExponent(transaction.currency)) || "0")
     const repeatAmountSyntaxValid = new RegExp(`^\\d+(?:\\.\\d{0,${currencyExponent(transaction.currency)}})?$`).test(normalizeAmountInput(repeatForm.amount, CASHIER_LOCALE, currencyExponent(transaction.currency)))
@@ -3777,13 +3780,43 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
     setPaymentStatus("pending")
     const id = ++nextTransactionId.current
     const amounts = demoAmounts(String(repeatAmount), method, transaction.currency, repeatLimits.min, repeatLimits.max, repeatFeeRate)
-    setTransactions((current) => [{ id, reference: `TXN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, createdAt: new Date().toISOString(), method: method.name, amount: repeatAmount, fee: amounts?.fee ?? null, currency: transaction.currency, status: "pending", chargeState: "unknown", cancelable: true, expiresAt: method.flow === "blik" ? new Date(Date.now() + BLIK_APPROVAL_WINDOW_MS).toISOString() : undefined }, ...current])
+    const bonusAwarded = bonusOffer && !activeBonus && bonusOptedIn && !bonusOffer.lockedReason
+      ? calculateBonusReward(bonusOffer, repeatAmount)
+      : 0
+    const repeatDestination = method.flow === "card" ? transaction.destination : undefined
+    setTransactions((current) => [
+      {
+        id,
+        reference: `TXN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+        createdAt: new Date().toISOString(),
+        method: method.name,
+        amount: repeatAmount,
+        fee: amounts?.fee ?? null,
+        currency: transaction.currency,
+        status: "pending",
+        destination: repeatDestination,
+        chargeState: "unknown",
+        cancelable: true,
+        expiresAt: method.flow === "blik" ? new Date(Date.now() + BLIK_APPROVAL_WINDOW_MS).toISOString() : undefined,
+        bonusAwarded: bonusAwarded > 0 ? bonusAwarded : undefined,
+        bonusLabel: bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus",
+      },
+      ...current,
+    ])
     setActiveTransaction(id)
     activeTransactionRef.current = id
     const delayed = method.flow === "blik" && !repeatUsesBlik1Click && repeatForm.code === "111111"
     const result: "success" | "failed" = method.flow === "blik" && !repeatUsesBlik1Click && repeatForm.code === "000000" ? "failed" : "success"
     const timer = setTimeout(() => {
       if (!delayed && activeTransactionRef.current === id) setPaymentStatus(result)
+      if (!delayed && result === "success" && repeatDestination) {
+        setSavedCards((current) =>
+          current.map((card) => ({
+            ...card,
+            lastUsed: `${card.brand} •••• ${card.last4}` === repeatDestination,
+          })),
+        )
+      }
       setTransactions((current) => current.map((item) => item.id === id && item.status === "pending" ? delayed ? { ...item, delayed: true } : { ...item, status: result, cancelable: false, chargeState: result === "success" ? "charged" : "not_charged" } : item))
       paymentTimers.current.delete(id)
     }, delayed ? 5000 : 4000)
@@ -3818,9 +3851,9 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         : "Try again"
 
   const resolveAction: { label: string; support?: boolean; run: () => void } | null = (() => {
-    // Withdrawal status screens carry exactly one footer pair — Cancel first,
-    // Contact support second — on every state, so no primary resolve button.
-    if (mode === "withdrawal" && paymentStatus !== "idle") return null
+    // Pending withdrawal status screens carry the Cancel + Support pair,
+    // while settled/failed withdrawal screens resolve like every other rail.
+    if (mode === "withdrawal" && paymentStatus === "pending") return null
     if (
       paymentStatus === "unknown" ||
       paymentStatus === "success"
@@ -3960,7 +3993,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
   ) : null
 
   const step2BonusReward =
-    mode === "deposit" && bonusOffer && !activeBonus && bonusOptedIn
+    mode === "deposit" && bonusOffer && !activeBonus && bonusOptedIn && !bonusOffer.lockedReason
       ? calculateBonusReward(bonusOffer, parsedAmount)
       : 0
 
@@ -3988,7 +4021,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
               }
               ringTone="warning"
               reference={txn.reference}
-              cancelable={txn.status === "pending"}
+              cancelable={txn.status === "pending" && Boolean(txn.cancelable)}
               direction="withdrawal"
               amountLabel={amt}
               destinationLabel={txn.destination ?? txn.method}
@@ -4097,7 +4130,12 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
         <CashierHeader
           title={headerTitle}
           titleVisual={
-            view === "deposit" && mode === "deposit" && selectedMethod && paymentStatus === "idle" ? (
+            view === "deposit" &&
+            mode === "deposit" &&
+            selectedMethod &&
+            paymentStatus === "idle" &&
+            selectedMethod.id !== "card" &&
+            selectedMethod.id !== "bank-transfer" ? (
               <MethodMark method={selectedMethod} />
             ) : undefined
           }
@@ -4306,7 +4344,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                     }
                     bonusRewardAmount={step2BonusReward}
                     bonusRewardLabel={bonusOffer?.kind === "freebet" ? "Freebet" : "Bonus"}
-                    bonusPlacement={selectedMethod.flow === "blik" ? "after-auth" : "before-auth"}
+                    bonusPlacement="before-auth"
                   />
                 </div>
               </div>
@@ -4322,9 +4360,16 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   setKycSubmission(submission)
                   setKycState("pending")
                   const masked = `${submission.iban.slice(0, 4)} •••• •••• ${submission.iban.slice(-4)}`
+                  const ts = Date.now()
                   setSavedDestinations((current) => [
                     {
-                      id: `dest-kyc-${Date.now()}`,
+                      id: `dest-kyc-elixir-${ts}`,
+                      methodId: "express-elixir",
+                      title: submission.bankName,
+                      subtitle: masked,
+                    },
+                    {
+                      id: `dest-kyc-${ts}`,
                       methodId: "bank-transfer",
                       title: submission.bankName,
                       subtitle: masked,
@@ -4596,7 +4641,7 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           bankRedirectPhase !== "active" &&
           (paymentStatus === "idle" ||
             resolveAction !== null ||
-            (statusScreen && Boolean(activeTxn) && (mode === "withdrawal" || paymentStatus === "pending"))) &&
+            (statusScreen && Boolean(activeTxn) && paymentStatus === "pending")) &&
           (selected !== null || paymentStatus !== "idle") && (
           <div className={cn("relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pt-3 backdrop-blur-xl", paymentStatus === "idle" && selectedMethod ? "pb-5" : "pb-6")}>
             <div className="mx-auto grid w-full max-w-[440px] gap-2.5">
@@ -4635,16 +4680,14 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
                   label={selectedMethod.flow === "blik" ? "You’ll approve this in your bank app" : undefined}
                 />
               )}
-              {statusScreen && mode === "withdrawal" && activeTxn ? (
-                /* Every withdrawal status screen carries the same footer
-                   pair — Cancel first, Contact support second — on every
-                   state. The cancel sheet itself reports when a transfer can
-                   no longer be stopped, so the button never promises more
-                   than the check allows. */
+              {statusScreen && mode === "withdrawal" && paymentStatus === "pending" && activeTxn ? (
+                /* Pending withdrawal status screens carry the same footer pair
+                   — Cancel first, Contact support second. The cancel sheet
+                   reports when a transfer can no longer be stopped. */
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <CancelDepositAction
                     visible
-                    variant="primary"
+                    variant="danger"
                     size="sm"
                     direction="withdrawal"
                     amountLabel={formatCurrency(activeTxn.amount, activeTxn.currency)}
@@ -4731,20 +4774,18 @@ export default function App({ initialMethod = null, initialStatus = "idle", init
           }
           headerContent={
             openRepeatTransaction && openRepeatMethod ? (
-              <div className="flex min-w-0 flex-col items-center gap-1.5">
-                <div className="origin-center scale-[1.18]">
-                  {openRepeatMethod.id === "card" ? (
-                    <PaymentChip>
-                      {openRepeatTransaction.destination?.toLowerCase().includes("master") ? (
-                        <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
-                      ) : (
-                        <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
-                      )}
-                    </PaymentChip>
-                  ) : (
-                    <MethodMark method={openRepeatMethod} />
-                  )}
-                </div>
+              <div className="flex min-w-0 flex-col items-center gap-1">
+                {openRepeatMethod.id === "card" ? (
+                  <PaymentChip>
+                    {openRepeatTransaction.destination?.toLowerCase().includes("master") ? (
+                      <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" />
+                    ) : (
+                      <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" />
+                    )}
+                  </PaymentChip>
+                ) : (
+                  <MethodMark method={openRepeatMethod} />
+                )}
                 <span className="truncate text-[13px] font-medium leading-4 tabular-nums text-muted-foreground">
                   {openRepeatMethod.id === "card" && openRepeatTransaction.destination
                     ? openRepeatTransaction.destination.replace(/^(Visa|Mastercard)\s+/i, "")

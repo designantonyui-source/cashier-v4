@@ -1,7 +1,7 @@
 /*
  * White-Label Multi-Brand Token Layer
  *
- * Apply `data-brand="novabet" | "voltplay"` on the
+ * Apply `data-brand="novabet" | "voltplay" | "arenabet"` on the
  * `.cashier-ds` (dark) or `.cashier-paper` (light) root container.
  * Zero component forks: every surface, accent, button ink, font family, and
  * corner radius reads from these semantic custom properties.
@@ -81,6 +81,7 @@
   --money-secondary: var(--muted-foreground);
 
   --primary: #a3e635;
+  --primary-text: #bef264;
   --primary-foreground: #090d04;
   --accent-hover: #bef264;
   --accent-pressed: #84cc16;
@@ -115,6 +116,7 @@
   --money-secondary: var(--text-tertiary);
 
   --primary: #4d7c0f;
+  --primary-text: #3f6212;
   --primary-foreground: #ffffff;
   --accent-hover: #3f6212;
   --accent-pressed: #365314;
@@ -128,4 +130,144 @@
   --button-bg-secondary-hover: #e1ead6;
   --button-text-secondary: #11160d;
   --button-bg-disabled: #eef2e9;
+}
+
+/* ========================================================================== */
+/* 4. ArenaBet — High-Contrast Stadium Sportsbook (Obsidian + Violet + Orange) */
+/* ========================================================================== */
+[data-brand="arenabet"] {
+  --brand-font-display: "Barlow Condensed", "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --brand-font-sans: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-sans);
+  --brand-radius-sheet: 2px;
+  --brand-radius-card: 2px;
+  --brand-radius-control: 2px;
+  --brand-radius-chip: 2px;
+  --brand-radius-badge: 2px;
+  --radius-sheet: var(--brand-radius-sheet);
+  --radius-card: var(--brand-radius-card);
+  --radius-control: var(--brand-radius-control);
+  --radius-chip: var(--brand-radius-chip);
+  --radius-badge: var(--brand-radius-badge);
+  --radius-button: 2px;
+  --radius-payment-chip: 3px;
+  --brand-gift-start: #00f078;
+  --brand-gift-mid: #7c3aed;
+  --brand-gift-end: #450f75;
+}
+
+[data-brand="arenabet"].cashier-ds,
+.dark [data-brand="arenabet"].cashier-ds {
+  --background: #0d0d0f;
+  --foreground: #ffffff;
+  --card: #161619;
+  --card-foreground: #ffffff;
+  --popover: #1f1f23;
+  --popover-foreground: #ffffff;
+
+  --surface-1: #161619;
+  --surface-2: #1f1f23;
+  --surface-3: #2a2a30;
+  --hairline: rgb(255 255 255 / 0.08);
+  --hairline-strong: rgb(255 255 255 / 0.16);
+  --well: rgb(255 255 255 / 0.06);
+  --well-strong: rgb(255 255 255 / 0.12);
+
+  --muted-foreground: #a1a1aa;
+  --text-tertiary: #71717a;
+  --money-secondary: #00e676;
+
+  --primary: #ff5500;
+  --primary-text: #ff7a2e;
+  --primary-foreground: #ffffff;
+  --accent-hover: #ff6a1a;
+  --accent-pressed: #e64800;
+  --accent-soft: rgb(255 85 0 / 0.16);
+  --ring: #ff5500;
+
+  --button-bg-primary: #ff5500;
+  --button-bg-primary-hover: #ff6e24;
+  --button-text-primary: #ffffff;
+  --button-bg-secondary: #242429;
+  --button-bg-secondary-hover: #303037;
+  --button-text-secondary: #ffffff;
+  --button-bg-disabled: #1e1e22;
+
+  --success: #00f078;
+  --success-solid: #00e676;
+  --success-surface: rgb(0 230 118 / 0.16);
+  --surface-glow: none;
+}
+
+[data-brand="arenabet"].cashier-paper {
+  --background: #ffffff;
+  --foreground: #111113;
+  --card: #ffffff;
+  --card-foreground: #111113;
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+
+  --surface-1: #ffffff;
+  --surface-2: #f5f5f7;
+  --surface-3: #e9e9ee;
+  --hairline: rgb(17 17 19 / 0.08);
+  --hairline-strong: rgb(17 17 19 / 0.16);
+  --well: rgb(17 17 19 / 0.055);
+  --well-strong: rgb(17 17 19 / 0.1);
+
+  --muted-foreground: #52525b;
+  --text-tertiary: #71717a;
+  --money-secondary: #a1a1aa;
+
+  --primary: #ff5500;
+  --primary-text: #d94100;
+  --primary-foreground: #ffffff;
+  --accent-hover: #ff3d00;
+  --accent-pressed: #c93b00;
+  --accent-soft: rgb(255 85 0 / 0.1);
+  --ring: #ff5500;
+
+  --button-bg-primary: #ff5500;
+  --button-bg-primary-hover: #ff3d00;
+  --button-text-primary: #ffffff;
+  --button-bg-secondary: #f0f0f3;
+  --button-bg-secondary-hover: #e4e4e9;
+  --button-text-secondary: #111113;
+  --button-bg-disabled: #f3f3f5;
+
+  --success: #009e4f;
+  --success-solid: #00d964;
+  --success-surface: rgb(0 217 100 / 0.14);
+  --surface-glow: none;
+}
+
+[data-brand="arenabet"] [data-icon-button] {
+  border-radius: 2px;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+[data-brand="arenabet"] [data-icon-button]:hover {
+  background-color: var(--well);
+}
+
+[data-brand="arenabet"] .type-money-xl {
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+[data-brand="arenabet"] .type-headline,
+[data-brand="arenabet"] .type-title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+
+[data-brand="arenabet"] .type-section-label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 700;
 }

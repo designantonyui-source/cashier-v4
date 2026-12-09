@@ -69,25 +69,86 @@ const reloadOffer = {
   maxCashout: null,
   expiryDays: 7,
   minOdds: "1.75+",
-  gameWeightsNote: "Use Freebet on any sports event with min. odds 1.75.",
-  excludedGamesNote: "Stake is not returned with Freebet winnings.",
+  availabilityNote: "Available Fri–Sun on any qualifying deposit of 100 PLN or more.",
+  gameWeightsNote: "Use on any sports event (single or combo) with min. odds 1.75.",
+  excludedGamesNote: "Winnings paid as cash; Freebet stake not returned. Cashed-out and void bets excluded.",
+}
+
+const boostedWelcomeOffer = {
+  id: "boosted-150-spins",
+  title: "150% Flash Boost",
+  previousHeadline: "100%",
+  kind: "welcome" as const,
+  matchPercent: 150,
+  cap: 750,
+  freeSpins: 50,
+  countdown: "15:25",
+  currency: "PLN" as const,
+  wageringMultiplier: 5,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 100,
+  maxCashout: 3000,
+  expiryDays: 10,
+  minOdds: "1.80+",
+  availabilityNote: "Time-limited boost for your next qualifying deposit before the timer expires.",
+  gameWeightsNote: "Sportsbook bets at 1.80+ or Slots (100% contribution). Spins credited on Book of Dead.",
+  excludedGamesNote: "Cashed-out, void, and live table bets do not contribute.",
+}
+
+const casinoReloadOffer = {
+  id: "casino-reload-25x",
+  title: "50% Casino Reload",
+  kind: "reload" as const,
+  matchPercent: 50,
+  cap: 300,
+  currency: "PLN" as const,
+  wageringMultiplier: 25,
+  wageringBasis: "bonus" as const,
+  minDeposit: 100,
+  maxBet: 20,
+  maxCashout: 1500,
+  expiryDays: 7,
+  availabilityNote: "Available once per week on casino deposits of 100 PLN or more.",
+  gameWeightsNote: "Slots count 100% toward wagering; Live & Table games count 10%.",
+  excludedGamesNote: "Jackpot slots and bonus-buy features excluded while wagering.",
+}
+
+const lockedVipOffer = {
+  id: "locked-vip-reload",
+  title: "100% High-Roller Match",
+  kind: "reload" as const,
+  matchPercent: 100,
+  cap: 1000,
+  currency: "PLN" as const,
+  wageringMultiplier: 10,
+  wageringBasis: "bonus" as const,
+  minDeposit: 200,
+  maxBet: 250,
+  maxCashout: 5000,
+  expiryDays: 14,
+  lockedReason: "Complete 1st deposit to unlock",
+  availabilityNote: "Unlocks automatically after your first settled deposit.",
+  gameWeightsNote: "Applies to sportsbook (min. odds 1.75+) and slots.",
+  excludedGamesNote: "Withdrawing real balance early forfeits active bonus funds.",
 }
 
 type AppProps = ComponentProps<typeof App>
 type ExplorerTheme = "dark" | "light"
 type ViewportWidth = "375" | "560"
 type ExplorerPlatform = "ios" | "android"
-type ExplorerBrand = "novabet" | "voltplay"
+type ExplorerBrand = "novabet" | "voltplay" | "arenabet"
 type ExplorerCardsPreset = "0" | "2" | "10"
 
 const BRAND_PRESETS: Array<{ id: ExplorerBrand; label: string; dot: string }> = [
   { id: "novabet", label: "NovaBet", dot: "#006EFF" },
   { id: "voltplay", label: "VoltPlay", dot: "#A3E635" },
+  { id: "arenabet", label: "ArenaBet", dot: "#FF5500" },
 ]
 
 interface ScenarioItem {
   id: string
-  group: "Deposit" | "Deposit Outcomes" | "Withdrawal" | "KYC" | "History" | "Empty States" | "Express Copy"
+  group: "Deposit" | "Bonuses" | "Deposit Outcomes" | "Withdrawal" | "KYC" | "History" | "Empty States" | "Express Copy"
   label: string
   description: string
   badge?: string
@@ -246,6 +307,79 @@ const SCENARIOS: ScenarioItem[] = [
           direction: "deposit",
         },
       ],
+    },
+  },
+
+  // Bonuses
+  {
+    id: "bonus-boosted-flash",
+    group: "Bonuses",
+    label: "Flash Boost (150% + 50 Spins)",
+    description: "Time-limited boosted match with countdown timer, strikethrough upgrade, and Free Spins bundle.",
+    badge: "Boost",
+    props: {
+      bonusOffer: boostedWelcomeOffer,
+      initialBonusOptedIn: true,
+      initialMethod: "blik",
+    },
+  },
+  {
+    id: "bonus-welcome-match",
+    group: "Bonuses",
+    label: "Welcome Match (3× Wagering)",
+    description: "100% first-deposit match up to 500 PLN with 3× bonus wagering, 1.75+ min odds, and scannable rules.",
+    props: {
+      bonusOffer: welcomeOffer,
+      initialBonusOptedIn: true,
+      initialMethod: "blik",
+    },
+  },
+  {
+    id: "bonus-weekend-freebet",
+    group: "Bonuses",
+    label: "Weekend Freebet (+50 PLN)",
+    description: "Zero-rollover Freebet offer with min odds 1.75+ and cash winnings payout.",
+    props: {
+      bonusOffer: reloadOffer,
+      initialBonusOptedIn: true,
+      initialMethod: "blik",
+    },
+  },
+  {
+    id: "bonus-casino-reload",
+    group: "Bonuses",
+    label: "Casino Reload (25× Wagering)",
+    description: "50% casino reload up to 300 PLN with 25× rollover, game contribution weights, and 5× max cashout.",
+    props: {
+      bonusOffer: casinoReloadOffer,
+      initialBonusOptedIn: true,
+      initialMethod: "card",
+    },
+  },
+  {
+    id: "bonus-locked-state",
+    group: "Bonuses",
+    label: "Locked Offer (Gate)",
+    description: "Unavailable bonus state explaining unlock criteria without blocking deposit flow.",
+    props: {
+      bonusOffer: lockedVipOffer,
+      initialBonusOptedIn: false,
+    },
+  },
+  {
+    id: "bonus-active-rollover",
+    group: "Bonuses",
+    label: "Active Rollover Progress",
+    description: "Live 3× wagering progress bar (640 / 1,500 PLN) with expiry countdown.",
+    props: {
+      bonusOffer: welcomeOffer,
+      activeBonus: {
+        offer: welcomeOffer,
+        bonusAmount: 500,
+        depositAmount: 500,
+        contributed: 640,
+        expiresAt: "18 Dec",
+      },
     },
   },
 
@@ -739,6 +873,7 @@ const SCENARIOS: ScenarioItem[] = [
 
 const GROUP_ORDER: ScenarioItem["group"][] = [
   "Deposit",
+  "Bonuses",
   "Deposit Outcomes",
   "Withdrawal",
   "KYC",
@@ -904,6 +1039,10 @@ export function ScenarioExplorer() {
   const selectScenario = (id: string) => {
     setActiveId(id)
     setResetCount(0)
+    const target = SCENARIOS.find((s) => s.id === id)
+    if (target?.group === "Bonuses" || id === "deposit-bonus" || id === "deposit-bonus-active") {
+      setBonusOn(true)
+    }
     if (id === "deposit-card-saved-many") {
       setCardsPreset("10")
     }
@@ -955,7 +1094,7 @@ export function ScenarioExplorer() {
           : 700,
     }
 
-    if (!bonusOn) {
+    if (!bonusOn && activeScenario.group !== "Bonuses") {
       return {
         ...withSavedCards,
         bonusOffer: null,
@@ -1339,7 +1478,7 @@ export function ScenarioExplorer() {
                                 <span
                                   className={cn(
                                     "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-                                    (item.badge === "All" || item.badge === "Copy" || item.badge === "10 cards") && (isDark ? "bg-teal-400/15 text-teal-200" : "bg-teal-600/12 text-teal-800"),
+                                    (item.badge === "All" || item.badge === "Copy" || item.badge === "10 cards" || item.badge === "Boost") && (isDark ? "bg-teal-400/15 text-teal-200" : "bg-teal-600/12 text-teal-800"),
                                     item.badge === "Success" && (isDark ? "bg-[#30D158]/18 text-[#30D158]" : "bg-[#30D158]/20 text-[#077B53]"),
                                     item.badge === "Failed" && (isDark ? "bg-[#FF453A]/18 text-[#FF453A]" : "bg-[#FF453A]/16 text-[#CC2E24]"),
                                     (item.badge === "Pending" || item.badge === "Cancelable") && (isDark ? "bg-[#FF9F0A]/18 text-[#FF9F0A]" : "bg-[#FF9F0A]/18 text-[#AD5000]"),

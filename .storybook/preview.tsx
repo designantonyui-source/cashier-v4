@@ -39,7 +39,7 @@ const preview: Preview = {
       description: "White-label brand",
       toolbar: {
         title: "Brand",
-        items: ["novabet", "nordbank", "voltplay", "aurelia"],
+        items: ["novabet", "voltplay", "arenabet"],
         dynamicTitle: true,
       },
     },

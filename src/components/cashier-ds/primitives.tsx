@@ -103,6 +103,7 @@ export function IconButton({
   return (
     <button
       type="button"
+      data-icon-button=""
       aria-label={label}
       className={cn(
         "relative flex size-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface-1 text-foreground/80 transition-[background-color,box-shadow,color,transform] duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-40 dark:border dark:border-hairline dark:bg-transparent dark:hover:border-hairline-strong dark:hover:bg-foreground/[0.04]",
@@ -204,13 +205,18 @@ export function CashierHeader({
           <h1
             ref={titleRef}
             tabIndex={titleRef ? -1 : undefined}
-            className={cn("type-headline max-w-full truncate", titleRef && "outline-none")}
+            className={cn(
+              titleVisual
+                ? "flex items-center justify-center leading-none"
+                : "type-headline max-w-full truncate",
+              titleRef && "outline-none",
+            )}
           >
             {titleVisual ? (
-              <>
+              <span className="inline-flex h-[22px] items-center justify-center [&>*]:origin-center [&>*]:scale-[0.78]">
                 <span className="sr-only">{title}</span>
                 {titleVisual}
-              </>
+              </span>
             ) : (
               title
             )}
@@ -395,6 +401,7 @@ export function CashierSheet({
                 onClick={onClose}
                 className={cn(
                   "absolute right-0",
+                  headerContent ? "-top-1.5" : "top-1/2 -translate-y-1/2",
                   headerBackground && "bg-surface-1 dark:bg-surface-2",
                 )}
               >
@@ -1490,7 +1497,7 @@ export function PaymentChip({
       // per-logo size table in DESIGN-SYSTEM.md). Light-variant plates have a
       // white background, so the clip is seamless on the white pill.
       className={cn(
-        "flex h-7 w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white dark:border dark:border-hairline dark:shadow-none",
+        "flex h-7 w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-payment-chip,999px)] border border-hairline bg-white dark:border dark:border-hairline dark:shadow-none",
         className,
       )}
       aria-hidden="true"

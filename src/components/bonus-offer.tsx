@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { ChevronDown, Clock, Info } from "lucide-react"
+import { useEffect, useState } from "react"
+import { ChevronDown, Clock, Info, Lock, Zap } from "lucide-react"
 import { Bonus3DMark, BonusGiftMark } from "@/components/cashier-ds/payment-icons"
 import { Switch } from "@/components/cashier-ds/primitives"
 import { formatCurrency } from "@/lib/currency"
@@ -24,6 +24,16 @@ export type BonusOffer = {
   expiryDays: number
   /** Optional minimum odds requirement for sportsbook offers (e.g. "1.75+"). */
   minOdds?: string
+  /** Optional bonus spins bundled with a deposit match. */
+  freeSpins?: number
+  /** Optional struck-through baseline offer text when a flash boost is active. */
+  previousHeadline?: string
+  /** Optional countdown timer badge (e.g. "15:25") for time-limited boosts. */
+  countdown?: string
+  /** When set, renders the card in a locked state explaining how to unlock it. */
+  lockedReason?: string
+  /** Short eligibility note shown under "When available" in Terms. */
+  availabilityNote?: string
   /** Qualifying bet / game contribution note. */
   gameWeightsNote?: string
   excludedGamesNote?: string
@@ -103,6 +113,16 @@ export function WelcomeBonusOffer({
 }) {
   const [uncontrolledOptedIn, setUncontrolledOptedIn] = useState(initialOptedIn)
   const [termsOpen, setTermsOpen] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(() => {
+    if (!offer.countdown) return null
+    const [mins, secs] = offer.countdown.split(":").map(Number)
+    return Number.isFinite(mins) && Number.isFinite(secs) ? mins * 60 + secs : null
+  })
+
+  const formattedCountdown =
+    secondsLeft !== null
+      ? `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}`
+      : offer.countdown
   const optedIn = controlledOptedIn ?? uncontrolledOptedIn
   const toggle = (value: boolean) => {
     if (controlledOptedIn === undefined) setUncontrolledOptedIn(value)
@@ -110,8 +130,9 @@ export function WelcomeBonusOffer({
   }
 
   const isStep2 = depositAmount !== undefined && !active
-  const earnedBonus = isStep2 ? calculateBonusReward(offer, depositAmount) : 0
-  const shortfall = isStep2 && depositAmount < offer.minDeposit ? Math.ceil(offer.minDeposit - depositAmount) : 0
+  const isLocked = Boolean(offer.lockedReason) && !active
+  const earnedBonus = isStep2 && !isLocked ? calculateBonusReward(offer, depositAmount) : 0
+  const shortfall = isStep2 && !isLocked && depositAmount < offer.minDeposit ? Math.ceil(offer.minDeposit - depositAmount) : 0
   const isFreebet = offer.kind === "freebet"
   const headline = offer.title ?? `${offer.matchPercent}% first deposit bonus`
 
@@ -119,19 +140,31 @@ export function WelcomeBonusOffer({
   const remaining = active ? Math.max(0, req - active.contributed) : 0
   const pct = active && req > 0 ? Math.min(100, (active.contributed / req) * 100) : 0
 
-  const enabled = optedIn || Boolean(active)
+  const enabled = !isLocked && (optedIn || Boolean(active))
+  const showCountdown = Boolean(formattedCountdown) && enabled && !active
+  const hasRemainingSeconds = secondsLeft !== null && secondsLeft > 0
+
+  useEffect(() => {
+    if (!enabled || Boolean(active) || !hasRemainingSeconds) return
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : prev))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [enabled, active, hasRemainingSeconds])
 
   const rewardHighlight = (() => {
     if (active) return formatCurrency(active.bonusAmount, offer.currency)
     if (enabled && earnedBonus > 0) {
-      return isFreebet
+      const base = isFreebet
         ? `+${wholeCurrency(earnedBonus, offer.currency)} Freebet`
         : `+${wholeCurrency(earnedBonus, offer.currency)}`
+      return offer.freeSpins ? `${base} + ${offer.freeSpins} Spins` : base
     }
     if (isStep2 && enabled && shortfall > 0) return null
-    return isFreebet
+    const capLabel = isFreebet
       ? `+${wholeCurrency(offer.cap, offer.currency)} Freebet`
       : `Up to ${wholeCurrency(offer.cap, offer.currency)}`
+    return offer.freeSpins ? `${capLabel} + ${offer.freeSpins} Spins` : capLabel
   })()
 
   const badgeClass = cn(
@@ -142,6 +175,13 @@ export function WelcomeBonusOffer({
   )
 
   const descriptionNode = (() => {
+    if (isLocked) {
+      return (
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          {rewardHighlight ? <span className={badgeClass}>{rewardHighlight}</span> : null}
+        </span>
+      )
+    }
     if (active) {
       return (
         <span className="inline-flex items-center gap-1.5">
@@ -153,9 +193,13 @@ export function WelcomeBonusOffer({
     if (enabled && earnedBonus > 0) {
       return (
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          {!isFreebet && (
+          {offer.previousHeadline ? (
+            <span className="text-[11px] font-medium text-text-tertiary line-through">
+              {offer.previousHeadline}
+            </span>
+          ) : !isFreebet && variant !== "compact" ? (
             <span>Play with {wholeCurrency(depositAmount! + earnedBonus, offer.currency)}</span>
-          )}
+          ) : null}
           {rewardHighlight ? <span className={badgeClass}>{rewardHighlight}</span> : null}
         </span>
       )
@@ -163,21 +207,50 @@ export function WelcomeBonusOffer({
     if (isStep2 && enabled && shortfall > 0) {
       return `Add ${wholeCurrency(shortfall, offer.currency)} more to unlock`
     }
-    return rewardHighlight ? <span className={badgeClass}>{rewardHighlight}</span> : null
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5">
+        {offer.previousHeadline ? (
+          <span className="text-[11px] font-medium text-text-tertiary line-through">
+            {offer.previousHeadline}
+          </span>
+        ) : null}
+        {rewardHighlight ? <span className={badgeClass}>{rewardHighlight}</span> : null}
+      </span>
+    )
   })()
 
   return (
-    <section aria-labelledby={`bonus-title-${offer.id}`} className="relative">
+    <section
+      aria-labelledby={`bonus-title-${offer.id}`}
+      className={cn("relative", showCountdown && "pt-2")}
+    >
+      {showCountdown ? (
+        <div
+          aria-label={`Offer ends in ${formattedCountdown}`}
+          className="pointer-events-none absolute right-3 top-0 z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary py-0.5 pl-2.5 pr-0.5 text-[11px] font-semibold leading-4 text-primary-foreground shadow-[var(--shadow-soft)] tabular-nums"
+        >
+          <span>{formattedCountdown}</span>
+          <span
+            aria-hidden="true"
+            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary"
+          >
+            <Zap className="size-2.5 fill-current" />
+          </span>
+        </div>
+      ) : null}
+
       <div
         className={cn(
           "overflow-hidden rounded-card transition-colors duration-150",
-          enabled
-            ? "bg-accent-soft/60 dark:bg-primary/14"
-            : "bg-surface-2",
+          isLocked
+            ? "bg-surface-2 opacity-80"
+            : enabled
+              ? "bg-accent-soft/60 dark:bg-primary/14"
+              : "bg-surface-2",
         )}
       >
         {/* Top section: icon + title/description + toggle */}
-        <div className={cn("flex items-center justify-between gap-2.5 px-4", variant === "compact" ? "py-2" : "py-2.5")}>
+        <div className={cn("flex items-center justify-between gap-2.5 px-4", variant === "compact" ? "py-2.5" : "py-3")}>
           <div className="flex min-w-0 items-center gap-2.5">
             {icon === "present" ? (
               <BonusGiftMark active={enabled} className={variant === "compact" ? "size-9 shrink-0" : "size-11 shrink-0"} />
@@ -187,7 +260,7 @@ export function WelcomeBonusOffer({
             <div className="grid min-w-0 gap-1">
               <h2
                 id={`bonus-title-${offer.id}`}
-                className="type-body-medium truncate text-foreground"
+                className="type-body-medium text-foreground"
               >
                 {headline}
               </h2>
@@ -200,6 +273,13 @@ export function WelcomeBonusOffer({
           {active ? (
             <span className="inline-flex shrink-0 items-center rounded-md bg-success-surface px-2 py-0.5 text-[12px] font-semibold leading-4 text-success tabular-nums">
               {Math.round(pct)}%
+            </span>
+          ) : isLocked ? (
+            <span
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-3 text-muted-foreground"
+              aria-label="Offer locked"
+            >
+              <Lock className="size-3.5" aria-hidden="true" />
             </span>
           ) : (
             <Switch
@@ -251,7 +331,11 @@ export function WelcomeBonusOffer({
           <span className="truncate font-medium">
             {active
               ? `Wagering ${offer.wageringMultiplier}× ${offer.wageringBasis === "bonus" ? "bonus" : "bonus + deposit"}`
-              : `Min ${wholeCurrency(offer.minDeposit, offer.currency)} · ${offer.wageringMultiplier}× · ${offer.expiryDays} days`}
+              : isLocked
+                ? offer.lockedReason
+                : isFreebet
+                  ? `Min ${wholeCurrency(offer.minDeposit, offer.currency)}${offer.minOdds ? ` · Odds ${offer.minOdds}` : ""} · ${offer.expiryDays} days`
+                  : `Min ${wholeCurrency(offer.minDeposit, offer.currency)} · ${offer.wageringMultiplier}× wagering · ${offer.expiryDays} days`}
           </span>
           <div className="flex shrink-0 items-center gap-3">
             {isStep2 && enabled && shortfall > 0 && onApplyAmount ? (
@@ -285,28 +369,44 @@ export function WelcomeBonusOffer({
 
         {/* Expandable terms */}
         {termsOpen && (
-          <div className="type-caption grid gap-2 border-t border-hairline bg-surface-2/50 px-4 py-3 text-muted-foreground">
-            <p>
-              {isFreebet
-                ? `Applies to a qualifying deposit of ${formatCurrency(offer.minDeposit, offer.currency)} or more. Awards a ${formatCurrency(offer.cap, offer.currency)} Freebet.`
-                : `Applies to your ${offer.kind === "reload" ? "qualifying" : "first"} deposit of ${formatCurrency(offer.minDeposit, offer.currency)} or more. Bonus is ${offer.matchPercent}% of the deposit, capped at ${formatCurrency(offer.cap, offer.currency)}.`}
-            </p>
-            <p>
-              Wagering: {offer.wageringMultiplier}× the {offer.wageringBasis === "bonus" ? "bonus" : "bonus + deposit"}
-              {offer.minOdds ? ` at min. odds ${offer.minOdds}` : ""}.{" "}
-              {offer.gameWeightsNote} {offer.excludedGamesNote}
-            </p>
-            <p>
-              Max stake while wagering {formatCurrency(offer.maxBet, offer.currency)}
-              {offer.maxCashout !== null ? `, max cashout ${formatCurrency(offer.maxCashout, offer.currency)}` : ""}. Expires in{" "}
-              {offer.expiryDays} days.
-            </p>
-            <p className="flex items-start gap-2">
+          <div className="type-caption grid gap-2.5 border-t border-hairline bg-surface-2/50 px-4 py-3 text-muted-foreground">
+            <div className="grid gap-0.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground/80">
+                When available
+              </p>
+              <p>
+                {offer.availabilityNote ??
+                  (isFreebet
+                    ? `Qualifying deposit of ${formatCurrency(offer.minDeposit, offer.currency)}+ awards a ${formatCurrency(offer.cap, offer.currency)} Freebet.`
+                    : `Available on your ${offer.kind === "reload" ? "qualifying" : "first"} deposit of ${formatCurrency(offer.minDeposit, offer.currency)}+. ${offer.matchPercent}% match up to ${formatCurrency(offer.cap, offer.currency)}${offer.freeSpins ? ` plus ${offer.freeSpins} Free Spins` : ""}.`)}
+              </p>
+            </div>
+            <div className="grid gap-0.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground/80">
+                Wagering & rules
+              </p>
+              <p>
+                {isFreebet
+                  ? `No rollover on winnings${offer.minOdds ? ` · Min. odds ${offer.minOdds}` : ""}. ${offer.gameWeightsNote ?? ""} ${offer.excludedGamesNote ?? ""}`
+                  : `${offer.wageringMultiplier}× ${offer.wageringBasis === "bonus" ? "bonus amount" : "bonus + deposit"}${offer.minOdds ? ` at min. odds ${offer.minOdds}` : ""}. ${offer.gameWeightsNote ?? ""} ${offer.excludedGamesNote ?? ""}`}
+              </p>
+            </div>
+            <div className="grid gap-0.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-foreground/80">
+                Limits & expiry
+              </p>
+              <p>
+                Max stake {formatCurrency(offer.maxBet, offer.currency)} while wagering
+                {offer.maxCashout !== null ? ` · Max cashout ${formatCurrency(offer.maxCashout, offer.currency)}` : ""}
+                {` · Valid for ${offer.expiryDays} days.`}
+              </p>
+            </div>
+            <p className="flex items-start gap-2 pt-0.5">
               <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <span>
                 Bonus funds are not cash.{" "}
                 <button type="button" onClick={onTerms} className="font-semibold text-primary underline underline-offset-2 hover:text-accent-hover">
-                  Read the full bonus terms
+                  Full bonus terms
                 </button>
               </span>
             </p>
