@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Font comparison — Cashier (geometric sans)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Manrope:wght@200..800&family=Onest:wght@100..900&family=Sora:wght@100..800&family=DM+Sans:opsz,wght@9..40,100..1000&family=Space+Grotesk:wght@300..700&family=Inter:wght@100..900&family=IBM+Plex+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --fg: #16181d;
+    --muted: #5c6470;
+    --border: #e3e6eb;
+    --accent: #2f6bff;
+    --ok: #0d7a4f;
+  }
+  body.dark {
+    --bg: #0e1013;
+    --card: #16191e;
+    --fg: #f2f4f7;
+    --muted: #9aa3af;
+    --border: #262b33;
+    --accent: #6f9bff;
+    --ok: #3ddc97;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 32px 24px 80px;
+    transition: background .2s, color .2s;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 1080px;
+    margin: 0 auto 24px;
+    flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  .topbar .note { color: var(--muted); font-size: 13px; flex: 1; min-width: 260px; }
+  .ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .ctl label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .lang { display: inline-flex; border-radius: 8px; overflow: hidden; }
+  .lang button {
+    font: inherit; font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border: 0; cursor: pointer;
+    background: transparent; color: var(--muted);
+  }
+  .lang button.active { background: var(--accent); color: #fff; }
+  .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    overflow: hidden;
+  }
+  .card header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card header .name { font-size: 15px; font-weight: 600; }
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge.bad { color: #c2452f; border-color: #e5b1a8; }
+  body.dark .badge.bad { color: #ff9d87; border-color: #5a332b; }
+  .badge.good { color: var(--ok); }
+  .card header .kb { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; } }
+
+  .amount-xl {
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .amount-xl small { font-size: 22px; font-weight: 500; color: var(--muted); }
+  .balance { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+  .otp { font-size: 22px; letter-spacing: .35em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: 0; }
+  .row .label { color: var(--muted); font-size: 13px; }
+  .row .value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .headline { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .body { color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+  .btns { display: flex; gap: 10px; margin-top: 12px; }
+  .btn {
+    font: inherit;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 0;
+    cursor: default;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--border); }
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 99px;
+    background: color-mix(in oklab, var(--ok) 14%, transparent);
+    color: var(--ok);
+  }
+  .aligned-col { margin-top: 4px; }
+  .aligned-col .value { display: block; text-align: right; font-weight: 500; }
+  .digits {
+    display: flex; gap: 2px; justify-content: flex-start;
+    font-size: 15px; font-weight: 600; margin-top: 8px;
+  }
+  .digits span {
+    width: 40px; height: 44px;
+    display: grid; place-items: center;
+    background: color-mix(in oklab, var(--accent) 8%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .longtext-block {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 12px;
+  }
+  .longtext { font-size: 14px; max-width: 76ch; line-height: 1.6; }
+  .longtext.small { font-size: 12px; color: var(--muted); line-height: 1.55; max-width: 86ch; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Font comparison — Cashier</h1>
+  <span class="note">Identical withdrawal-flow copy in each candidate. Real test: tabular amounts, currency formatting, diacritics, OTP digits, dark &amp; light.</span>
+  <span class="ctl lang" id="lang">
+    <button data-lang="en" class="active">EN</button>
+    <button data-lang="pl">PL</button>
+  </span>
+  <span class="ctl">
+    <label><input type="checkbox" id="tnum" checked /> tabular-nums</label>
+  </span>
+  <span class="ctl">
+    <label><input type="checkbox" id="dark" /> dark mode</label>
+  </span>
+</div>
+
+<div class="wrap" id="cards"></div>
+
+<script>
+const fonts = [
+  { name: "Plus Jakarta Sans", css: "'Plus Jakarta Sans'", kb: 172,
+    badges: [["tnum ✓", "good"], ["slashed zero ✓", "good"], ["variable 200–800", ""], ["latin-ext ✓", "good"]] },
+  { name: "Onest", css: "'Onest'", kb: 189,
+    badges: [["tnum ✓", "good"], ["slashed zero ✓", "good"], ["variable 100–900", ""], ["latin-ext ✓", "good"], ["already in package.json", "good"]] },
+  { name: "Manrope", css: "'Manrope'", kb: 161,
+    badges: [["tnum ✓", "good"], ["slashed zero ✓", "good"], ["variable 200–800", ""], ["latin-ext ✓", "good"]] },
+  { name: "Sora", css: "'Sora'", kb: 109,
+    badges: [["tnum ✓", "good"], ["slashed zero ✓", "good"], ["variable 100–800", ""], ["latin-ext ✓", "good"]] },
+  { name: "Inter", css: "'Inter'", kb: 856,
+    badges: [["tnum ✓", "good"], ["slashed zero ✓", "good"], ["variable opsz+wght", ""], ["latin-ext ✓", "good"], ["current DESIGN-SYSTEM choice", ""]] },
+  { name: "DM Sans", css: "'DM Sans'", kb: 235,
+    badges: [["tnum ✗ — amounts won't align", "bad"], ["no slashed zero", "bad"], ["variable opsz+wght", ""], ["latin-ext ✓", "good"], ["currently loaded", ""]] },
+  { name: "Space Grotesk", css: "'Space Grotesk'", kb: 133,
+    badges: [["tnum ✓", "good"], ["slashed zero ✓", "good"], ["variable 300–700", ""], ["latin-ext ✓", "good"], ["quirky lowercase", ""]] },
+];
+
+const copy = {
+  en: {
+    headline: "Withdraw funds",
+    amount: "12,480.00", unit: "PLN",
+    balance: "Available balance: PLN 48,219.55 · Daily limit: PLN 5,000.00",
+    method: "Method", methodValue: "BLIK",
+    account: "Account",
+    id: "ID number",
+    idValue: "44051401359",
+    txn: "Transaction ID", txnValue: "WD-2026-12-05-7f3a",
+    status: "Status", ok: "Completed",
+    body: "Payouts to bank accounts usually take 1–2 business days. Fee: PLN 0.00. Ąćęłńóśźż — diacritics still covered.",
+    error: "Invalid IBAN number.",
+    btn1: "Withdraw", btn2: "Cancel",
+    long:
+      "Payouts are processed to the bank account linked to your verified profile. Once a withdrawal is confirmed, the funds leave your balance immediately and usually arrive at your bank within one to two business days, depending on your bank's cut-off times. You can cancel a pending payout free of charge until it is sent to the bank; after that, the transfer can no longer be reversed. If a payout fails, the full amount is returned to your balance and we will notify you by email.",
+    longSmall:
+      "By requesting a payout you confirm that the receiving account belongs to you. Third-party payouts are not supported. Multiple rapid withdrawals may trigger an additional security check, which can delay processing by up to 24 hours while our team verifies the request. For questions, contact support from the app so we can match your message to the right transaction.",
+  },
+  pl: {
+    headline: "Wypłać środki",
+    amount: "12 480,00", unit: "zł",
+    balance: "Dostępne środki: 48 219,55 zł · Limit dzienny: 5 000,00 zł",
+    method: "Metoda", methodValue: "BLIK",
+    account: "Rachunek",
+    id: "PESEL",
+    idValue: "44051401359",
+    txn: "Identyfikator", txnValue: "WD-2026-12-05-7f3a",
+    status: "Status", ok: "Zakończono",
+    body: "Wypłata na rachunek bankowy zwykle trwa 1–2 dni robocze. Opłata: 0,00 zł. Ąćęłńóśźż — polskie znaki.",
+    error: "Nieprawidłowy numer IBAN.",
+    btn1: "Wypłać", btn2: "Anuluj",
+    long:
+      "Wypłaty są realizowane na rachunek bankowy powiązany ze zweryfikowanym profilem. Po potwierdzeniu wypłaty środki opuszczają saldo natychmiast i zazwyczaj docierają do banku w ciągu jednego do dwóch dni roboczych, w zależności od godzin sesji ELIXIR. Poczekającą wypłatę możesz bezpłatnie anulować do momentu wysłania środków do banku; później przelewu nie można już cofnąć. Jeśli wypłata się nie powiedzie, pełna kwota wraca na saldo, a my powiadomimy Cię o tym e-mailem.",
+    longSmall:
+      "Żądając wypłaty, potwierdzasz, że rachunek odbiorcy należy do Ciebie. Wypłaty na rachunki osób trzecich nie są obsługiwane. Kilka szybkich wypłat z rzędu może uruchomić dodatkową weryfikację bezpieczeństwa, która opóźni realizację do 24 godzin. W razie pytań skontaktuj się z pomocą techniczną w aplikacji, abyśmy mogli dopasować wiadomość do właściwej transakcji.",
+  },
+};
+
+let lang = "en";
+
+function cardHTML(f) {
+  const c = copy[lang];
+  return `
+<section class="card" style="font-family:${f.css}, system-ui, sans-serif">
+  <header style="font-family:Inter, system-ui, sans-serif">
+    <span class="name">${f.name}</span>
+    ${f.badges.map(([t, cl]) => `<span class="badge ${cl}">${t}</span>`).join("")}
+    <span class="kb">${f.kb} KB variable</span>
+  </header>
+  <div class="demo">
+    <div>
+      <div class="headline">${c.headline}</div>
+      <div class="amount-xl" style="margin-top:8px">${c.amount} <small>${c.unit}</small></div>
+      <div class="balance">${c.balance}</div>
+      <div class="row aligned-col">
+        <span class="label">12 480,00 zł<br/>1 250,00 zł<br/>118,90 zł<br/>9 807,25 zł</span>
+        <span class="value">12 480,00 zł<br/>1 250,00 zł<br/>118,90 zł<br/>9 807,25 zł</span>
+      </div>
+      <div class="digits"><span>7</span><span>3</span><span>9</span><span>4</span><span>1</span></div>
+    </div>
+    <div>
+      <div class="row"><span class="label">${c.method}</span><span class="value">${c.methodValue}</span></div>
+      <div class="row"><span class="label">${c.account}</span><span class="value mono">PL61 1090 1014 0000 0712 1981 2874</span></div>
+      <div class="row"><span class="label">${c.id}</span><span class="value mono">${c.idValue}</span></div>
+      <div class="row"><span class="label">${c.txn}</span><span class="value mono">${c.txnValue}</span></div>
+      <div class="row"><span class="label">${c.status}</span><span class="pill">${c.ok}</span></div>
+      <p class="body" style="margin:10px 0 0">${c.body} ${c.error}</p>
+      <div class="btns">
+        <button class="btn primary">${c.btn1}</button>
+        <button class="btn ghost">${c.btn2}</button>
+      </div>
+    </div>
+  </div>
+  <div class="longtext-block">
+    <p class="longtext" style="margin:0">${c.long}</p>
+    <p class="longtext small" style="margin:0">${c.longSmall}</p>
+  </div>
+</section>`;
+}
+
+const cards = document.getElementById("cards");
+function render() { cards.innerHTML = fonts.map(cardHTML).join(""); apply(); }
+
+function apply() {
+  const on = document.getElementById("tnum").checked;
+  document.querySelectorAll(".amount-xl, .value, .otp, .digits span").forEach(el => {
+    el.style.fontFeatureSettings = on ? `"tnum" 1` : `"tnum" 0, "pnum" 1`;
+  });
+  document.body.classList.toggle("dark", document.getElementById("dark").checked);
+}
+
+document.getElementById("tnum").addEventListener("change", apply);
+document.getElementById("dark").addEventListener("change", apply);
+document.getElementById("lang").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-lang]");
+  if (!btn) return;
+  lang = btn.dataset.lang;
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("active", b === btn));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

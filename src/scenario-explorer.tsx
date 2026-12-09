@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useState, type ComponentProps } from "react"
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   ExternalLink,
+  Gift,
   Moon,
   PanelLeft,
   RotateCcw,
   Search,
   Smartphone,
-  Sparkles,
   Sun,
   Tablet,
   X,
+  Zap,
 } from "lucide-react"
-import App from "@/App"
+import App, { DEFAULT_SAVED_CARDS, TEN_SAVED_CARDS } from "@/App"
 import { ExpressCashierCopy, type ExpressCashierCopyProps } from "@/components/express-cashier-copy"
 import { cn } from "@/lib/utils"
 import {
@@ -74,18 +77,17 @@ type AppProps = ComponentProps<typeof App>
 type ExplorerTheme = "dark" | "light"
 type ViewportWidth = "375" | "560"
 type ExplorerPlatform = "ios" | "android"
-type ExplorerBrand = "novabet" | "nordbank" | "voltplay" | "aurelia"
+type ExplorerBrand = "novabet" | "voltplay"
+type ExplorerCardsPreset = "0" | "2" | "10"
 
 const BRAND_PRESETS: Array<{ id: ExplorerBrand; label: string; dot: string }> = [
-  { id: "novabet", label: "NovaBet", dot: "#8B5CF6" },
-  { id: "nordbank", label: "NordBank", dot: "#2563EB" },
+  { id: "novabet", label: "NovaBet", dot: "#006EFF" },
   { id: "voltplay", label: "VoltPlay", dot: "#A3E635" },
-  { id: "aurelia", label: "Aurelia", dot: "#D4AF5F" },
 ]
 
 interface ScenarioItem {
   id: string
-  group: "Deposit" | "Deposit Outcomes" | "Withdrawal" | "KYC" | "History" | "Express Copy"
+  group: "Deposit" | "Deposit Outcomes" | "Withdrawal" | "KYC" | "History" | "Empty States" | "Express Copy"
   label: string
   description: string
   badge?: string
@@ -102,13 +104,12 @@ const SCENARIOS: ScenarioItem[] = [
     description: "Returning player home: collapsed pending withdrawals bar, reload Freebet, quick deposit strip, daily limit, and methods.",
     badge: "All",
     props: {
-      initialCategory: "fiat",
       bonusOffer: reloadOffer,
       initialBonusOptedIn: true,
       dailyDepositLimit: 1000,
       initialTransactions: [
         { id: 101, reference: "TXN-RECENT-1", createdAt: new Date().toISOString(), method: "BLIK", amount: 250, fee: 0, currency: "PLN", status: "success" },
-        { id: 102, reference: "TXN-RECENT-2", createdAt: "2026-11-06T12:00:00Z", method: "Card", amount: 500, fee: 15, currency: "PLN", status: "success" },
+        { id: 102, reference: "TXN-RECENT-2", createdAt: "2026-11-06T12:00:00Z", method: "Card", destination: "Visa •••• 4242", amount: 500, fee: 15, currency: "PLN", status: "success" },
         { id: 103, reference: "TXN-RECENT-3", createdAt: "2026-11-05T16:00:00Z", method: "Apple Pay", amount: 300, fee: 0, currency: "PLN", status: "success" },
         {
           ...withdrawalTransaction,
@@ -142,42 +143,50 @@ const SCENARIOS: ScenarioItem[] = [
     group: "Deposit",
     label: "Deposit Home Hub",
     description: "Clean PL-licensed cashier home with hero balance and payment methods.",
-    props: { initialCategory: "fiat" },
+    props: {},
   },
   {
     id: "deposit-blik",
     group: "Deposit",
     label: "BLIK",
     description: "6-digit BLIK code entry, 1-Click toggle, presets, and receipt summary.",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialTransactions: [fundedDeposit] },
+    props: { initialMethod: "blik", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-card",
     group: "Deposit",
     label: "Card (Visa / Mastercard)",
-    description: "Card number, expiry, CVV / CVC, name on card, and save-card toggle.",
-    props: { initialCategory: "fiat", initialMethod: "card", initialTransactions: [fundedDeposit] },
+    description: "Card deposit with saved cards picker, CVV / CVC confirmation, and new card entry.",
+    props: { initialMethod: "card", initialTransactions: [fundedDeposit] },
+  },
+  {
+    id: "deposit-card-saved-many",
+    group: "Deposit",
+    label: "Card — 10 saved cards",
+    description: "Compact active card inline with Saved cards bottom sheet (8 active + 2 expired) and 10-card limit.",
+    badge: "10 cards",
+    props: { initialMethod: "card", initialTransactions: [fundedDeposit], initialSavedCards: TEN_SAVED_CARDS },
   },
   {
     id: "deposit-apple-pay",
     group: "Deposit",
     label: "Apple Pay",
     description: "Express Apple Pay deposit with brand-compliant Pay with Apple Pay CTA.",
-    props: { initialCategory: "fiat", initialMethod: "applepay", initialTransactions: [fundedDeposit] },
+    props: { initialMethod: "applepay", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-google-pay",
     group: "Deposit",
     label: "Google Pay",
     description: "Express Google Pay deposit with brand-compliant Pay with Google Pay CTA.",
-    props: { initialCategory: "fiat", initialMethod: "googlepay", initialTransactions: [fundedDeposit] },
+    props: { initialMethod: "googlepay", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-p24",
     group: "Deposit",
     label: "Przelewy24",
     description: "Polish bank picker sheet + amount entry and borderless receipt summary.",
-    props: { initialCategory: "fiat", initialMethod: "p24", initialTransactions: [fundedDeposit] },
+    props: { initialMethod: "p24", initialTransactions: [fundedDeposit] },
   },
   {
     id: "deposit-repeat",
@@ -185,7 +194,6 @@ const SCENARIOS: ScenarioItem[] = [
     label: "Quick Repeat Strip",
     description: "Settled recent deposits strip with inline expandable repeat cards.",
     props: {
-      initialCategory: "fiat",
       initialTransactions: [
         { id: 10, reference: "TXN-RECENT-1", createdAt: "2026-11-07T18:00:00Z", method: "BLIK", amount: 100, fee: 0, currency: "PLN", status: "success" },
         { id: 11, reference: "TXN-RECENT-2", createdAt: "2026-11-06T12:00:00Z", method: "Card", amount: 250, fee: 7.5, currency: "PLN", status: "success" },
@@ -198,7 +206,7 @@ const SCENARIOS: ScenarioItem[] = [
     group: "Deposit",
     label: "Welcome Bonus Offer",
     description: "Deposit hub with opt-in welcome bonus card and terms sheet.",
-    props: { initialCategory: "fiat", bonusOffer: welcomeOffer, initialBonusOptedIn: true },
+    props: { bonusOffer: welcomeOffer, initialBonusOptedIn: true },
   },
   {
     id: "deposit-bonus-active",
@@ -206,7 +214,6 @@ const SCENARIOS: ScenarioItem[] = [
     label: "Active Bonus Wagering",
     description: "Active sportsbook bonus rollover progress (3× wagering).",
     props: {
-      initialCategory: "fiat",
       bonusOffer: welcomeOffer,
       initialBonusOptedIn: true,
       activeBonus: {
@@ -224,7 +231,6 @@ const SCENARIOS: ScenarioItem[] = [
     label: "Daily Deposit Limit",
     description: "BLIK deposit near daily limit cap (50 PLN remaining of 500 PLN).",
     props: {
-      initialCategory: "fiat",
       initialMethod: "blik",
       dailyDepositLimit: 500,
       initialTransactions: [
@@ -250,7 +256,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Awaiting Confirmation",
     description: "Live 2-minute BLIK confirmation countdown with expandable timeline.",
     badge: "Pending",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending" },
+    props: { initialMethod: "blik", initialStatus: "pending" },
   },
   {
     id: "blik-delayed",
@@ -258,7 +264,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Delayed Confirmation",
     description: "Delayed pending state with provider check notice and support action.",
     badge: "Pending",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialDelayed: true },
+    props: { initialMethod: "blik", initialStatus: "pending", initialDelayed: true },
   },
   {
     id: "blik-success",
@@ -266,7 +272,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Successful",
     description: "Completed deposit receipt with 2-line timeline card and Back to game CTA.",
     badge: "Success",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "success" },
+    props: { initialMethod: "blik", initialStatus: "success" },
   },
   {
     id: "blik-failed",
@@ -274,7 +280,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Failed",
     description: "Declined deposit with Choose another method primary recovery CTA.",
     badge: "Failed",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed" },
+    props: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed" },
   },
   {
     id: "blik-failed-bank",
@@ -282,7 +288,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Declined by Bank",
     description: "Bank-specific decline explanation and recovery actions.",
     badge: "Failed",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "bank" },
+    props: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "bank" },
   },
   {
     id: "blik-failed-funds",
@@ -290,7 +296,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Insufficient Funds",
     description: "Insufficient balance decline state with clear zero-charge receipt.",
     badge: "Failed",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "funds" },
+    props: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed", initialDeclineReason: "funds" },
   },
   {
     id: "blik-expired",
@@ -298,7 +304,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Code Expired",
     description: "2-minute BLIK window timed out with zero charge.",
     badge: "Expired",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "expired" },
+    props: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "expired" },
   },
   {
     id: "blik-canceled",
@@ -306,7 +312,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Canceled",
     description: "Canceled before confirmation with timeline and recovery CTAs.",
     badge: "Canceled",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "canceled" },
+    props: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "canceled" },
   },
   {
     id: "blik-unknown",
@@ -314,7 +320,7 @@ const SCENARIOS: ScenarioItem[] = [
     label: "BLIK Status Checking",
     description: "Indeterminate provider state prompting status check or support.",
     badge: "Unknown",
-    props: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "unknown" },
+    props: { initialMethod: "blik", initialStatus: "unknown" },
   },
 
   // Withdrawal
@@ -410,9 +416,9 @@ const SCENARIOS: ScenarioItem[] = [
   },
   {
     id: "withdrawal-zero",
-    group: "Withdrawal",
-    label: "Zero Balance Empty State",
-    description: "Withdraw hub when balance is 0,00 PLN with Deposit shortcut.",
+    group: "Empty States",
+    label: "Zero Balance (Withdraw)",
+    description: "Withdraw hub when balance is 0 PLN with Deposit shortcut.",
     props: { initialMode: "withdrawal", initialTransactions: [] },
   },
   {
@@ -590,24 +596,45 @@ const SCENARIOS: ScenarioItem[] = [
   },
   {
     id: "history-empty",
-    group: "History",
+    group: "Empty States",
     label: "Empty History",
     description: "Zero transactions empty state.",
     props: { initialView: "transactions", initialTransactions: [] },
   },
   {
-    id: "history-loading",
-    group: "History",
-    label: "Loading Skeleton",
-    description: "Transaction history loading shimmer state.",
-    props: { initialView: "transactions", initialHistoryState: "loading" },
+    id: "redirect-bank",
+    group: "Deposit Outcomes",
+    label: "Redirect · Bank (P24)",
+    description: "Redirect interstitial while the provider hands off to the bank.",
+    props: { initialMethod: "p24", initialStatus: "pending", initialRedirecting: true },
+  },
+  {
+    id: "redirect-3ds",
+    group: "Deposit Outcomes",
+    label: "Redirect · 3D Secure (Card)",
+    description: "Card 3DS challenge interstitial before the provider confirms.",
+    props: { initialMethod: "card", initialStatus: "pending", initialRedirecting: true },
   },
   {
     id: "history-error",
-    group: "History",
+    group: "Empty States",
     label: "History Error",
     description: "Failed history load with retry prompt.",
     props: { initialView: "transactions", initialHistoryState: "error" },
+  },
+  {
+    id: "history-filter-empty",
+    group: "Empty States",
+    label: "History — Filter Empty",
+    description: "A filter with no matching transactions and the way back to All.",
+    props: {
+      initialView: "transactions",
+      initialHistoryFilter: "failed",
+      initialTransactions: [
+        { id: 101, reference: "TXN-OK-1", createdAt: new Date().toISOString(), method: "BLIK", amount: 250, fee: 0, currency: "PLN", status: "success" },
+        { id: 102, reference: "TXN-OK-2", createdAt: "2026-11-06T12:00:00Z", method: "Card", destination: "Visa •••• 4242", amount: 500, fee: 15, currency: "PLN", status: "success" },
+      ],
+    },
   },
   {
     id: "history-detail-failed",
@@ -641,7 +668,7 @@ const SCENARIOS: ScenarioItem[] = [
     id: "express-copy-first-time",
     group: "Express Copy",
     label: "First-Time Visitor Hub",
-    description: "Copy screen: 0,00 PLN balance, Deposit/Withdraw tabs, single-row 100% welcome bonus switch, and floating pill-row methods (no saved cards or recent deposits).",
+    description: "Copy screen: 0 PLN balance, Deposit/Withdraw tabs, single-row 100% welcome bonus switch, and floating pill-row methods (no saved cards or recent deposits).",
     badge: "Copy",
     props: {},
     expressCopyProps: {
@@ -711,12 +738,13 @@ const SCENARIOS: ScenarioItem[] = [
 ]
 
 const GROUP_ORDER: ScenarioItem["group"][] = [
-  "Express Copy",
   "Deposit",
   "Deposit Outcomes",
   "Withdrawal",
   "KYC",
   "History",
+  "Empty States",
+  "Express Copy",
 ]
 
 const FEATURED_SCENARIOS: Array<{ id: string; shortLabel: string }> = [
@@ -734,6 +762,8 @@ function readInitialParams(): {
   width: ViewportWidth
   platform: ExplorerPlatform
   brand: ExplorerBrand
+  bonus: boolean
+  cards: ExplorerCardsPreset
   embed: boolean
   showControls: boolean
   showSwitcher: boolean
@@ -745,7 +775,15 @@ function readInitialParams(): {
   const rawWidth = params.get("width")
   const rawPlatform = params.get("os")
   const rawBrand = params.get("brand")
+  const rawBonus = params.get("bonus")
+  const rawCards = params.get("cards")
   const matchedBrand = BRAND_PRESETS.find((b) => b.id === rawBrand)?.id ?? "novabet"
+  const cards: ExplorerCardsPreset =
+    rawCards === "0" || rawCards === "2" || rawCards === "10"
+      ? rawCards
+      : matched?.id === "deposit-card-saved-many"
+        ? "10"
+        : "2"
   const embed = params.get("embed") === "1" || params.get("embed") === "true"
   const showControls = params.get("controls") !== "0"
   const showSwitcher = params.get("switcher") === "1" || params.get("switcher") === "true"
@@ -755,6 +793,8 @@ function readInitialParams(): {
     width: rawWidth === "375" ? "375" : "560",
     platform: rawPlatform === "android" ? "android" : "ios",
     brand: matchedBrand,
+    bonus: rawBonus === "1" || rawBonus === "true",
+    cards,
     embed,
     showControls,
     showSwitcher,
@@ -768,8 +808,14 @@ export function ScenarioExplorer() {
   const [width, setWidth] = useState<ViewportWidth>(initial.width)
   const [platform, setPlatform] = useState<ExplorerPlatform>(initial.platform)
   const [brand, setBrand] = useState<ExplorerBrand>(initial.brand)
+  const [bonusOn, setBonusOn] = useState<boolean>(initial.bonus)
+  const [cardsPreset, setCardsPreset] = useState<ExplorerCardsPreset>(initial.cards)
   const [query, setQuery] = useState("")
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true,
+  )
+  const [openGroups, setOpenGroups] = useState<Set<ScenarioItem["group"]>>(() => new Set(GROUP_ORDER))
+  const searching = query.trim().length > 0
   const [resetCount, setResetCount] = useState(0)
 
   const featuredItems = useMemo(
@@ -811,6 +857,20 @@ export function ScenarioExplorer() {
     [filteredScenarios],
   )
 
+  const toggleGroup = (group: ScenarioItem["group"]) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(group)) next.delete(group)
+      else next.add(group)
+      return next
+    })
+
+  // Keep the active scenario's group expanded (e.g. when selected from Featured).
+  useEffect(() => {
+    const activeGroup = SCENARIOS.find((s) => s.id === activeId)?.group
+    if (activeGroup) setOpenGroups((prev) => (prev.has(activeGroup) ? prev : new Set(prev).add(activeGroup)))
+  }, [activeId])
+
   useEffect(() => {
     const url = new URL(window.location.href)
     url.searchParams.set("scenario", activeScenario.id)
@@ -818,13 +878,15 @@ export function ScenarioExplorer() {
     url.searchParams.set("width", width)
     url.searchParams.set("os", platform)
     url.searchParams.set("brand", brand)
+    url.searchParams.set("bonus", bonusOn ? "1" : "0")
+    url.searchParams.set("cards", cardsPreset)
     if (initial.embed) {
       url.searchParams.set("embed", "1")
       if (!initial.showControls) url.searchParams.set("controls", "0")
       if (initial.showSwitcher) url.searchParams.set("switcher", "1")
     }
     window.history.replaceState(null, "", url.toString())
-  }, [activeScenario.id, theme, width, platform, brand, initial.embed, initial.showControls, initial.showSwitcher])
+  }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset, initial.embed, initial.showControls, initial.showSwitcher])
 
   const fullExplorerHref = useMemo(() => {
     const params = new URLSearchParams({
@@ -833,14 +895,26 @@ export function ScenarioExplorer() {
       width,
       os: platform,
       brand,
+      bonus: bonusOn ? "1" : "0",
+      cards: cardsPreset,
     })
     return `${window.location.pathname}?${params.toString()}`
-  }, [activeScenario.id, theme, width, platform, brand])
+  }, [activeScenario.id, theme, width, platform, brand, bonusOn, cardsPreset])
+
+  const selectScenario = (id: string) => {
+    setActiveId(id)
+    setResetCount(0)
+    if (id === "deposit-card-saved-many") {
+      setCardsPreset("10")
+    }
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }
 
   const goRelative = (delta: number) => {
     const nextIdx = (activeIndex + delta + SCENARIOS.length) % SCENARIOS.length
-    setActiveId(SCENARIOS[nextIdx].id)
-    setResetCount(0)
+    selectScenario(SCENARIOS[nextIdx].id)
   }
 
   const isDark = theme === "dark"
@@ -855,16 +929,51 @@ export function ScenarioExplorer() {
 
   const resolvedScenarioProps = useMemo<AppProps>(() => {
     const base = activeScenario.props ?? {}
-    if (resolvedPlatform !== "android" || !base.initialTransactions) {
-      return base
+    const withTransactions =
+      resolvedPlatform === "android" && base.initialTransactions
+        ? {
+            ...base,
+            initialTransactions: base.initialTransactions.map((tx) =>
+              tx.method === "Apple Pay" ? { ...tx, method: "Google Pay" } : tx,
+            ),
+          }
+        : base
+
+    const withSavedCards = {
+      ...withTransactions,
+      initialSavedCards:
+        cardsPreset === "0"
+          ? []
+          : cardsPreset === "10"
+            ? TEN_SAVED_CARDS
+            : DEFAULT_SAVED_CARDS,
+      // Outcome fixtures start with the player's existing balance so the
+      // header does not read 0 while a deposit is still pending.
+      initialBalance:
+        withTransactions.initialTransactions || base.initialStatus === undefined
+          ? withTransactions.initialBalance
+          : 700,
     }
+
+    if (!bonusOn) {
+      return {
+        ...withSavedCards,
+        bonusOffer: null,
+        activeBonus: undefined,
+        initialBonusOptedIn: false,
+      }
+    }
+
+    if (withSavedCards.bonusOffer || withSavedCards.activeBonus) {
+      return withSavedCards
+    }
+
     return {
-      ...base,
-      initialTransactions: base.initialTransactions.map((tx) =>
-        tx.method === "Apple Pay" ? { ...tx, method: "Google Pay" } : tx,
-      ),
+      ...withSavedCards,
+      bonusOffer: reloadOffer,
+      initialBonusOptedIn: true,
     }
-  }, [activeScenario.props, resolvedPlatform])
+  }, [activeScenario.props, resolvedPlatform, bonusOn, cardsPreset])
 
   if (initial.embed) {
     return (
@@ -872,7 +981,7 @@ export function ScenarioExplorer() {
         className={cn(
           "flex min-h-svh w-full flex-col items-center justify-center",
           initial.showControls ? "gap-3 p-3 sm:p-4" : "p-0",
-          isDark ? "dark bg-[#09090D] text-[#F5F5FA]" : "bg-[#F3F4F8] text-[#111218]",
+          isDark ? "dark bg-[#09090D] text-[#F5F5FA]" : "bg-[#F4F7FA] text-[#111218]",
         )}
       >
         {initial.showControls ? (
@@ -902,8 +1011,8 @@ export function ScenarioExplorer() {
                         "rounded-lg px-2.5 py-1 font-medium transition-colors",
                         active
                           ? isDark
-                            ? "bg-purple-500/25 text-white ring-1 ring-purple-400/40"
-                            : "bg-purple-600/12 text-purple-900 ring-1 ring-purple-600/25"
+                            ? "bg-teal-400/15 text-white ring-1 ring-teal-300/30"
+                            : "bg-teal-600/10 text-teal-900 ring-1 ring-teal-600/25"
                           : isDark
                             ? "text-white/65 hover:bg-white/5 hover:text-white"
                             : "text-black/65 hover:bg-black/5 hover:text-black",
@@ -920,7 +1029,7 @@ export function ScenarioExplorer() {
               {/* Brand switcher */}
               <div
                 className={cn(
-                  "inline-flex items-center rounded-lg border p-0.5 text-[11.5px]",
+                  "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
                   isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-white",
                 )}
                 role="group"
@@ -957,7 +1066,7 @@ export function ScenarioExplorer() {
 
               <div
                 className={cn(
-                  "inline-flex items-center rounded-lg border p-0.5 text-[11.5px]",
+                  "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
                   isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-white",
                 )}
                 role="group"
@@ -997,7 +1106,7 @@ export function ScenarioExplorer() {
                 onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
                 aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11.5px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[12px] font-medium transition-colors",
                   isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
                 )}
               >
@@ -1010,7 +1119,7 @@ export function ScenarioExplorer() {
                 onClick={() => setResetCount((c) => c + 1)}
                 aria-label="Reset scenario"
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11.5px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[12px] font-medium transition-colors",
                   isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
                 )}
               >
@@ -1022,7 +1131,7 @@ export function ScenarioExplorer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11.5px] font-medium transition-colors",
+                  "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[12px] font-medium transition-colors",
                   isDark ? "border-white/10 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white" : "border-black/10 bg-white text-black/80 hover:bg-black/5 hover:text-black",
                 )}
               >
@@ -1067,19 +1176,28 @@ export function ScenarioExplorer() {
   }
 
   return (
-    <div className={cn("flex h-svh w-full overflow-hidden", isDark ? "dark bg-[#09090D] text-[#F5F5FA]" : "bg-[#F3F4F8] text-[#111218]")}>
+    <div className={cn("relative flex h-svh w-full overflow-hidden", isDark ? "dark bg-[#09090D] text-[#F5F5FA]" : "bg-[#F4F7FA] text-[#111218]")}>
+      {/* Mobile drawer backdrop */}
+      {sidebarOpen ? (
+        <div
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-xs md:hidden"
+        />
+      ) : null}
+
       {/* Sidebar */}
       {sidebarOpen ? (
         <aside
           className={cn(
-            "flex w-[280px] shrink-0 flex-col border-r",
+            "fixed inset-y-0 left-0 z-40 flex w-[min(300px,85vw)] shrink-0 flex-col border-r shadow-2xl md:static md:z-auto md:w-[280px] md:shadow-none",
             isDark ? "border-white/10 bg-[#111118]" : "border-black/10 bg-white",
           )}
         >
           <div className={cn("flex items-center justify-between gap-2 border-b px-4 py-3.5", isDark ? "border-white/10" : "border-black/10")}>
             <div>
               <h1 className="text-[14px] font-semibold leading-5">Cashier Scenarios</h1>
-              <p className={cn("text-[11.5px] leading-4", isDark ? "text-white/50" : "text-black/50")}>
+              <p className={cn("text-[12px] leading-4", isDark ? "text-white/50" : "text-black/50")}>
                 {SCENARIOS.length} interactive flows
               </p>
             </div>
@@ -1108,8 +1226,8 @@ export function ScenarioExplorer() {
                 className={cn(
                   "h-9 w-full rounded-lg border pl-8 pr-8 text-[13px] outline-none transition-colors",
                   isDark
-                    ? "border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:border-purple-400/60"
-                    : "border-black/10 bg-black/[0.03] text-black placeholder:text-black/40 focus:border-purple-600/60",
+                    ? "border-white/10 bg-white/5 text-white placeholder:text-white/40 focus:border-teal-400/50"
+                    : "border-black/10 bg-black/[0.03] text-black placeholder:text-black/40 focus:border-teal-600/60",
                 )}
               />
               {query ? (
@@ -1131,10 +1249,10 @@ export function ScenarioExplorer() {
                 <p
                   className={cn(
                     "flex items-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-[0.06em]",
-                    isDark ? "text-purple-300/80" : "text-purple-700/80",
+                    isDark ? "text-teal-300/80" : "text-teal-700/80",
                   )}
                 >
-                  <Sparkles className="size-3" aria-hidden="true" />
+                  <Zap className="size-3" aria-hidden="true" />
                   <span>Featured · Start Here</span>
                 </p>
                 <div className="grid grid-cols-2 gap-1">
@@ -1152,8 +1270,8 @@ export function ScenarioExplorer() {
                           "truncate rounded-lg px-2 py-1.5 text-left text-[12px] font-medium transition-colors",
                           active
                             ? isDark
-                              ? "bg-purple-500/25 text-white ring-1 ring-purple-400/40"
-                              : "bg-purple-600/12 text-purple-900 ring-1 ring-purple-600/25"
+                              ? "bg-teal-400/15 text-white ring-1 ring-teal-300/30"
+                              : "bg-teal-600/10 text-teal-900 ring-1 ring-teal-600/25"
                             : isDark
                               ? "bg-white/[0.04] text-white/75 hover:bg-white/10 hover:text-white"
                               : "bg-black/[0.03] text-black/75 hover:bg-black/[0.07] hover:text-black",
@@ -1172,55 +1290,74 @@ export function ScenarioExplorer() {
                 No scenarios match "{query}".
               </p>
             ) : (
-              groupedScenarios.map((section) => (
-                <div key={section.group} className="space-y-1">
-                  <p className={cn("px-2 text-[11px] font-semibold uppercase tracking-[0.06em]", isDark ? "text-white/45" : "text-black/45")}>
-                    {section.group}
-                  </p>
-                  <ul className="space-y-0.5">
-                    {section.items.map((item) => {
-                      const active = item.id === activeScenario.id
-                      return (
-                        <li key={item.id}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveId(item.id)
-                              setResetCount(0)
-                            }}
-                            className={cn(
-                              "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors",
-                              active
-                                ? isDark
-                                  ? "bg-purple-500/20 font-semibold text-white ring-1 ring-purple-400/35"
-                                  : "bg-purple-600/10 font-semibold text-purple-900 ring-1 ring-purple-600/25"
-                                : isDark
-                                  ? "text-white/75 hover:bg-white/5 hover:text-white"
-                                  : "text-black/75 hover:bg-black/5 hover:text-black",
-                            )}
-                          >
-                            <span className="truncate">{item.label}</span>
-                            {item.badge ? (
-                              <span
-                                className={cn(
-                                  "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-                                  (item.badge === "All" || item.badge === "Copy") && (isDark ? "bg-purple-500/20 text-purple-300" : "bg-purple-600/15 text-purple-700"),
-                                  item.badge === "Success" && (isDark ? "bg-[#55C776]/18 text-[#55C776]" : "bg-[#55C776]/20 text-[#1F9D49]"),
-                                  item.badge === "Failed" && (isDark ? "bg-[#FF5C77]/18 text-[#FF5C77]" : "bg-[#FF5C77]/16 text-[#E12D4E]"),
-                                  (item.badge === "Pending" || item.badge === "Cancelable") && (isDark ? "bg-[#FFAA33]/18 text-[#FFAA33]" : "bg-[#FFAA33]/18 text-[#CC6D00]"),
-                                  (item.badge === "Expired" || item.badge === "Canceled" || item.badge === "Unknown") && (isDark ? "bg-white/10 text-white/70" : "bg-black/10 text-black/65"),
-                                )}
-                              >
-                                {item.badge}
-                              </span>
-                            ) : null}
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
+              groupedScenarios.map((section) => {
+                const isOpen = searching || openGroups.has(section.group)
+                return (
+                <div key={section.group} className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(section.group)}
+                    aria-expanded={isOpen}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors",
+                      isDark ? "text-white/45 hover:bg-white/5 hover:text-white/70" : "text-black/45 hover:bg-black/[0.04] hover:text-black/70",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-1">
+                      <ChevronDown
+                        className={cn("size-3 shrink-0 transition-transform duration-150", !isOpen && "-rotate-90")}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{section.group}</span>
+                    </span>
+                    <span className={cn("shrink-0 text-[10px] tabular-nums", isDark ? "text-white/25" : "text-black/25")}>
+                      {section.items.length}
+                    </span>
+                  </button>
+                  {isOpen ? (
+                    <ul className="space-y-0.5">
+                      {section.items.map((item) => {
+                        const active = item.id === activeScenario.id
+                        return (
+                          <li key={item.id}>
+                            <button
+                              type="button"
+                              onClick={() => selectScenario(item.id)}
+                              className={cn(
+                                "flex w-full items-center justify-between gap-2 rounded-lg pl-6 pr-2.5 py-2 text-left text-[13px] transition-colors",
+                                active
+                                  ? isDark
+                                    ? "bg-teal-400/15 font-semibold text-white ring-1 ring-teal-300/30"
+                                    : "bg-teal-600/10 font-semibold text-teal-900 ring-1 ring-teal-600/25"
+                                  : isDark
+                                    ? "text-white/75 hover:bg-white/5 hover:text-white"
+                                    : "text-black/75 hover:bg-black/5 hover:text-black",
+                              )}
+                            >
+                              <span className="truncate">{item.label}</span>
+                              {item.badge ? (
+                                <span
+                                  className={cn(
+                                    "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                                    (item.badge === "All" || item.badge === "Copy" || item.badge === "10 cards") && (isDark ? "bg-teal-400/15 text-teal-200" : "bg-teal-600/12 text-teal-800"),
+                                    item.badge === "Success" && (isDark ? "bg-[#30D158]/18 text-[#30D158]" : "bg-[#30D158]/20 text-[#077B53]"),
+                                    item.badge === "Failed" && (isDark ? "bg-[#FF453A]/18 text-[#FF453A]" : "bg-[#FF453A]/16 text-[#CC2E24]"),
+                                    (item.badge === "Pending" || item.badge === "Cancelable") && (isDark ? "bg-[#FF9F0A]/18 text-[#FF9F0A]" : "bg-[#FF9F0A]/18 text-[#AD5000]"),
+                                    (item.badge === "Expired" || item.badge === "Canceled" || item.badge === "Unknown") && (isDark ? "bg-white/10 text-white/70" : "bg-black/10 text-black/65"),
+                                  )}
+                                >
+                                  {item.badge}
+                                </span>
+                              ) : null}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : null}
                 </div>
-              ))
+                )
+              })
             )}
           </nav>
         </aside>
@@ -1231,7 +1368,7 @@ export function ScenarioExplorer() {
         {/* Top bar */}
         <header
           className={cn(
-            "flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5",
+            "flex shrink-0 flex-col gap-2 border-b px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5",
             isDark ? "border-white/10 bg-[#111118]" : "border-black/10 bg-white",
           )}
         >
@@ -1288,11 +1425,11 @@ export function ScenarioExplorer() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
             {/* White-label brand switcher */}
             <div
               className={cn(
-                "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
+                "inline-flex shrink-0 items-center rounded-lg border p-0.5 text-[12px]",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1330,7 +1467,7 @@ export function ScenarioExplorer() {
             {/* Width switcher */}
             <div
               className={cn(
-                "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
+                "hidden items-center rounded-lg border p-0.5 text-[12px] sm:inline-flex",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1370,7 +1507,7 @@ export function ScenarioExplorer() {
             {/* OS wallet switcher (Apple Pay on iOS, Google Pay on Android) */}
             <div
               className={cn(
-                "inline-flex items-center rounded-lg border p-0.5 text-[12px]",
+                "inline-flex shrink-0 items-center rounded-lg border p-0.5 text-[12px]",
                 isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
               )}
               role="group"
@@ -1405,12 +1542,76 @@ export function ScenarioExplorer() {
               })}
             </div>
 
+            {/* Bonus toggle */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={bonusOn}
+              onClick={() => setBonusOn((b) => !b)}
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
+                bonusOn
+                  ? isDark
+                    ? "border-teal-400/30 bg-teal-400/15 text-white hover:bg-teal-400/20"
+                    : "border-teal-600/25 bg-teal-600/10 text-teal-900 hover:bg-teal-600/15"
+                  : isDark
+                    ? "border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                    : "border-black/10 bg-white text-black/55 hover:bg-black/5 hover:text-black",
+              )}
+            >
+              <Gift className="size-3.5" aria-hidden="true" />
+              <span>Bonus {bonusOn ? "On" : "Off"}</span>
+            </button>
+
+            {/* Saved cards count */}
+            <div
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg border p-0.5 text-[12px]",
+                isDark ? "border-white/10 bg-white/5" : "border-black/10 bg-black/[0.03]",
+              )}
+              role="group"
+              aria-label="Saved cards"
+            >
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 px-1.5 font-medium",
+                  isDark ? "text-white/60" : "text-black/60",
+                )}
+              >
+                <CreditCard className="size-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Cards</span>
+              </span>
+              {(["0", "2", "10"] as const).map((preset) => {
+                const active = cardsPreset === preset
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCardsPreset(preset)}
+                    className={cn(
+                      "rounded-md px-2 py-1 font-medium tabular-nums transition-colors",
+                      active
+                        ? isDark
+                          ? "bg-white/15 text-white"
+                          : "bg-white text-black shadow-xs"
+                        : isDark
+                          ? "text-white/60 hover:text-white"
+                          : "text-black/60 hover:text-black",
+                    )}
+                  >
+                    {preset}
+                  </button>
+                )
+              })}
+            </div>
+
             {/* Theme toggle */}
             <button
               type="button"
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
                 isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
               )}
             >
@@ -1423,7 +1624,7 @@ export function ScenarioExplorer() {
               type="button"
               onClick={() => setResetCount((c) => c + 1)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors",
                 isDark ? "border-white/10 bg-white/5 text-white hover:bg-white/10" : "border-black/10 bg-white text-black hover:bg-black/5",
               )}
             >
@@ -1434,27 +1635,28 @@ export function ScenarioExplorer() {
         </header>
 
         {/* Live widget stage */}
-        <div className="flex flex-1 items-center justify-center overflow-auto p-3 sm:p-5">
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-0 sm:p-5">
           <div
             data-brand={brand}
             className={cn(
               isDark ? "dark cashier-ds" : "cashier-paper",
-              "overflow-hidden rounded-sheet transition-[width] duration-200 [&>main]:min-h-0 [&>main]:p-0 [&>main>section]:h-[760px] [&>main>section]:max-h-[calc(100svh-112px)] [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0",
+              "h-full overflow-hidden rounded-none transition-[width] duration-200 sm:max-h-[760px] sm:rounded-sheet [&>main]:h-full [&>main]:min-h-0 [&>main]:p-0 [&>main>section]:h-full [&>main>section]:max-h-full [&>main>section]:w-full [&>main>section]:max-w-none [&>main>section]:rounded-none [&>main>section]:border-0 [&>main>section]:ring-0",
               isDark
-                ? "ring-1 ring-hairline shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
-                : "shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)]",
+                ? "sm:ring-1 sm:ring-hairline sm:shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+                : "sm:shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)]",
             )}
             style={{ width: `${width}px`, maxWidth: "100%" }}
           >
             {activeScenario.expressCopyProps ? (
               <ExpressCashierCopy
-                key={`${activeScenario.id}-${resolvedPlatform}-${resetCount}`}
+                key={`${activeScenario.id}-${resolvedPlatform}-${bonusOn}-${resetCount}`}
                 platform={resolvedPlatform}
                 {...activeScenario.expressCopyProps}
+                initialBonusEnabled={bonusOn}
               />
             ) : (
               <App
-                key={`${activeScenario.id}-${resolvedPlatform}-${resetCount}`}
+                key={`${activeScenario.id}-${resolvedPlatform}-${bonusOn}-${cardsPreset}-${resetCount}`}
                 platform={resolvedPlatform}
                 {...resolvedScenarioProps}
               />

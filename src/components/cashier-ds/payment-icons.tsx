@@ -24,7 +24,7 @@ export function Bonus3DMark({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center transition-opacity duration-200",
+        "flex shrink-0 items-center justify-center transition-opacity duration-150",
         className ?? "size-11",
         !active && "opacity-55 grayscale-[60%]",
       )}
@@ -136,7 +136,7 @@ export function BonusGiftMark({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center transition-opacity duration-200",
+        "flex shrink-0 items-center justify-center transition-opacity duration-150",
         className ?? "size-11",
         !active && "opacity-55 grayscale-[60%]",
       )}
@@ -637,7 +637,7 @@ export function WalletBadgeMark({ className }: { className?: string }) {
         <rect x="7" y="18" width="34" height="23" rx="7" fill={`url(#${glassId})`} />
         <ellipse cx="24" cy="22" rx="13" ry="8" fill="var(--brand-gift-mid, #EC4899)" fillOpacity="0.45" filter={`url(#${blurId})`} />
         <rect x="27" y="25.5" width="14" height="8" rx="4" fill="#FFFFFF" fillOpacity="0.88" />
-        <circle cx="31.5" cy="29.5" r="2.2" fill="var(--primary, #8B5CF6)" />
+        <circle cx="31.5" cy="29.5" r="2.2" fill="var(--primary, #006EFF)" />
       </g>
       <rect x="7" y="18" width="34" height="23" rx="7" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
       <line x1="10" y1="18.6" x2="38" y2="18.6" stroke="#FFFFFF" strokeOpacity="0.95" strokeWidth="1.3" strokeLinecap="round" />
@@ -669,7 +669,7 @@ export function CvcHintMark({ className }: { className?: string }) {
         fontSize="5"
         fontWeight="700"
         letterSpacing="0.15"
-        fontFamily="Inter, -apple-system, Arial, sans-serif"
+        fontFamily="-apple-system, BlinkMacSystemFont, Arial, sans-serif"
       >
         123
       </text>

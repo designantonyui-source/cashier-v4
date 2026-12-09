@@ -15,7 +15,7 @@ const welcomeOffer = {
 }
 
 const meta = {
-  title: "Flows/Deposit",
+  title: "Templates/Deposit",
   component: App,
   render: (args) => <App key={JSON.stringify(args)} {...args} />,
   parameters: { layout: "fullscreen" },
@@ -27,7 +27,6 @@ export const HomeHub: Story = { name: "Home Hub" }
 export const AllElementsHome: Story = {
   name: "Home Hub (All Elements)",
   args: {
-    initialCategory: "fiat",
     bonusOffer: welcomeOffer,
     initialBonusOptedIn: true,
     dailyDepositLimit: 1000,
@@ -51,16 +50,15 @@ export const AllElementsHome: Story = {
     ],
   },
 }
-export const BlikDeposit: Story = { args: { initialCategory: "fiat", initialMethod: "blik" } }
-export const CardDeposit: Story = { args: { initialCategory: "fiat", initialMethod: "card" } }
-export const P24Deposit: Story = { args: { initialCategory: "fiat", initialMethod: "p24" } }
-export const TrustlyDeposit: Story = { args: { initialCategory: "fiat", initialMethod: "trustly" } }
-export const PaysafecardDeposit: Story = { args: { initialCategory: "fiat", initialMethod: "paysafecard" } }
-export const ApplePayDeposit: Story = { args: { initialCategory: "fiat", initialMethod: "applepay" } }
-export const GooglePayDeposit: Story = { args: { initialCategory: "fiat", initialMethod: "googlepay" } }
+export const BlikDeposit: Story = { args: { initialMethod: "blik" } }
+export const CardDeposit: Story = { args: { initialMethod: "card" } }
+export const P24Deposit: Story = { args: { initialMethod: "p24" } }
+export const TrustlyDeposit: Story = { args: { initialMethod: "trustly" } }
+export const PaysafecardDeposit: Story = { args: { initialMethod: "paysafecard" } }
+export const ApplePayDeposit: Story = { args: { initialMethod: "applepay" } }
+export const GooglePayDeposit: Story = { args: { initialMethod: "googlepay" } }
 export const RecentDeposits: Story = {
   args: {
-    initialCategory: "fiat",
     initialTransactions: [
       { id: 11, reference: "TXN-RECENT-1", createdAt: "2026-11-07T18:00:00Z", method: "BLIK", amount: 75, fee: 0, currency: "PLN", status: "success" },
       { id: 12, reference: "TXN-RECENT-2", createdAt: "2026-11-06T12:00:00Z", method: "Card", amount: 50, fee: 1.5, currency: "PLN", status: "success" },
@@ -78,7 +76,7 @@ export const RecentDeposits: Story = {
   },
 }
 export const WelcomeBonus: Story = {
-  args: { initialCategory: "fiat", bonusOffer: welcomeOffer, initialBonusOptedIn: false },
+  args: { bonusOffer: welcomeOffer, initialBonusOptedIn: false },
   parameters: {
     docs: {
       description: {
@@ -88,11 +86,10 @@ export const WelcomeBonus: Story = {
   },
 }
 export const WelcomeBonusOptedIn: Story = {
-  args: { initialCategory: "fiat", bonusOffer: welcomeOffer, initialBonusOptedIn: true },
+  args: { bonusOffer: welcomeOffer, initialBonusOptedIn: true },
 }
 export const WelcomeBonusActive: Story = {
   args: {
-    initialCategory: "fiat",
     bonusOffer: welcomeOffer,
     initialBonusOptedIn: true,
     activeBonus: {
@@ -114,7 +111,6 @@ export const WelcomeBonusActive: Story = {
 }
 export const DailyDepositLimit: Story = {
   args: {
-    initialCategory: "fiat",
     initialMethod: "blik",
     dailyDepositLimit: 500,
     initialTransactions: [

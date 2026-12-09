@@ -29,13 +29,13 @@ import { PaymentChip } from "@/components/cashier-ds/primitives"
 import { POLISH_BANKS } from "@/lib/bank-options"
 
 const meta: Meta = {
-  title: "Design System/Icons & 3D Marks",
+  title: "Foundations/Icons & 3D Marks",
   parameters: {
     layout: "fullscreen",
     docs: {
       description: {
         component:
-          "The complete cashier icon and brand-mark inventory: Frosted Glass 3D icons (bonus, payment rails, empty & KYC states), Lucide UI glyphs, 9 Polish bank SVG logos, and 50×32 PaymentChip marks.",
+          "The complete cashier icon and brand-mark inventory: Frosted Glass 3D icons (bonus, payment rails, empty & KYC states), Lucide UI glyphs, 9 Polish bank SVG logos, and 46×28 PaymentChip marks.",
       },
     },
   },
@@ -66,13 +66,13 @@ const frosted3DMadeMarks = [
   },
   {
     name: "Card",
-    usage: "50×32 rail chip",
+    usage: "46×28 rail chip",
     glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.12) 0%, rgba(124, 58, 237, 0.07) 45%, transparent 100%)",
     node: <CardBadgeMark className="size-12 shrink-0" />,
   },
   {
     name: "Bank transfer",
-    usage: "50×32 rail chip",
+    usage: "46×28 rail chip",
     glow: "radial-gradient(120px 80px at 36px 50%, rgba(236, 72, 153, 0.12) 0%, rgba(124, 58, 237, 0.07) 45%, transparent 100%)",
     node: <BankTransferMark className="size-12 shrink-0" />,
   },
@@ -114,23 +114,26 @@ const frosted3DMadeMarks = [
   },
 ] as const
 
+// Per-logo plate sizes matching the 46×28 PaymentChip marks in the widget
+// (see MethodMark in App.tsx and the size table in DESIGN-SYSTEM.md), so the
+// inventory shows each wordmark at its real production optical weight.
 const paymentBrandMarks = [
   { name: "BLIK", node: <PaymentBlik variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Przelewy24", node: <PaymentPrzelewy24 variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
+  { name: "Przelewy24", node: <PaymentPrzelewy24 variant="light" size={25} className="shrink-0" aria-hidden="true" /> },
   { name: "Card", node: <CardBadgeMark /> },
-  { name: "Visa", node: <PaymentVisa variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Mastercard", node: <PaymentMastercard variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
+  { name: "Visa", node: <PaymentVisa variant="light" size={28} className="shrink-0" aria-hidden="true" /> },
+  { name: "Mastercard", node: <PaymentMastercard variant="light" size={23} className="shrink-0" aria-hidden="true" /> },
   { name: "Bank transfer", node: <BankTransferMark /> },
   { name: "Instant bank", node: <BankTransferMark instant /> },
   { name: "Wallet", node: <WalletBadgeMark /> },
-  { name: "Apple Pay", node: <PaymentApplepay variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Google Pay", node: <PaymentGooglePay variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
+  { name: "Apple Pay", node: <PaymentApplepay variant="light" size={27} className="shrink-0" aria-hidden="true" /> },
+  { name: "Google Pay", node: <PaymentGooglePay variant="light" size={25} className="shrink-0" aria-hidden="true" /> },
   { name: "Revolut", node: <img src="/payment-logos/revolut.svg" alt="" className="h-[17px] w-auto shrink-0" aria-hidden="true" /> },
-  { name: "Trustly", node: <PaymentTrustly variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Paysafecard", node: <PaymentPaysafecard variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Skrill", node: <PaymentSkrill variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "Neteller", node: <PaymentNeteller variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
-  { name: "SEPA", node: <PaymentSepa variant="light" size={30} className="shrink-0" aria-hidden="true" /> },
+  { name: "Trustly", node: <PaymentTrustly variant="light" size={27} className="shrink-0" aria-hidden="true" /> },
+  { name: "Paysafecard", node: <PaymentPaysafecard variant="light" size={26} className="shrink-0" aria-hidden="true" /> },
+  { name: "Skrill", node: <PaymentSkrill variant="light" size={28} className="shrink-0" aria-hidden="true" /> },
+  { name: "Neteller", node: <PaymentNeteller variant="light" size={22} className="shrink-0" aria-hidden="true" /> },
+  { name: "SEPA", node: <PaymentSepa variant="light" size={25} className="shrink-0" aria-hidden="true" /> },
 ] as const
 
 function Frosted3DSection() {
@@ -245,7 +248,7 @@ export const Inventory: Story = {
                 <PaymentChip>{item.node}</PaymentChip>
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-medium">{item.name}</p>
-                  <p className="text-[12px] text-muted-foreground">53×32 chip</p>
+                  <p className="text-[12px] text-muted-foreground">46×28 chip</p>
                 </div>
               </div>
             ))}
@@ -302,16 +305,16 @@ export const Inventory: Story = {
           <div className="flex flex-wrap gap-3">
             {(
               [
-                { tone: "success", iconName: "CircleCheck", badge: "bg-success-surface text-success ring-success/20" },
-                { tone: "warning", iconName: "CircleAlert", badge: "bg-warning-surface text-warning ring-warning/20" },
-                { tone: "error", iconName: "CircleX", badge: "bg-danger-surface text-danger ring-danger/20" },
-                { tone: "pending", iconName: "Clock", badge: "bg-surface-3 text-muted-foreground ring-hairline" },
+                { tone: "success", iconName: "Check", badge: "bg-success-solid text-white" },
+                { tone: "warning", iconName: "Clock", badge: "bg-warning-solid text-white" },
+                { tone: "danger", iconName: "X", badge: "bg-danger-solid text-white" },
+                { tone: "neutral", iconName: "Clock", badge: "bg-neutral-solid text-white" },
               ] as const
             ).map(({ tone, iconName, badge }) => {
               const entry = AllIcons.find((i) => i.name === iconName)!
               return (
                 <div key={tone} className="flex items-center gap-3 rounded-card bg-surface-1 p-4 ring-1 ring-hairline">
-                  <span className={`flex size-10 items-center justify-center rounded-full ring-1 ${badge}`}>
+                  <span className={`flex size-10 items-center justify-center rounded-full ${badge}`}>
                     <entry.Icon className="size-5" strokeWidth={2.5} aria-hidden="true" />
                   </span>
                   <span className="text-[14px] font-medium capitalize">{tone}</span>

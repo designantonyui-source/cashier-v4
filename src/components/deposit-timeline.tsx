@@ -1,102 +1,170 @@
 import { Check, Clock, X } from "lucide-react"
 import { blikCopy, type CashierLocale } from "@/blik-copy"
-import { isCryptoCreditPending } from "@/lib/crypto-progress"
 
-type CryptoTransfer = { status: "detected" | "confirming" | "credited"; confirmations: number; requiredConfirmations: number }
 type FiatStatus = "pending" | "success" | "failed" | "canceled" | "expired" | "unknown"
 type StepState = "complete" | "current" | "failed" | "canceled" | "expired" | "unreached" | "upcoming"
 
-export function DepositTimelineStep({ title, detail, state, connector = false, connectorComplete = false, mutedComplete = false, current = false }: {
+export function DepositTimelineStep({ title, detail, state, connector = false, current = false }: {
   title: string
   detail?: string
   state: StepState
   connector?: boolean
-  connectorComplete?: boolean
-  mutedComplete?: boolean
   current?: boolean
 }) {
   const mutedTitle = state === "upcoming" || state === "unreached"
   return <li aria-current={current ? "step" : undefined} className="relative flex gap-3 pb-3 last:pb-0">
-    {connector && <span className={`absolute bottom-[2px] left-[12px] top-[24px] w-[1.5px] -translate-x-1/2 rounded-full ${connectorComplete ? "bg-success/45" : "bg-[#E5E7EB] dark:bg-hairline-strong"}`} aria-hidden="true" />}
+    {/* Unified status language: every active, completed, failed, or stopped
+        timeline step uses its solid status badge + crisp white glyph, matching
+        StatusBadge and StatusRingGlyph. */}
+    {connector && <span className="absolute bottom-[2px] left-[12px] top-[24px] w-[1.5px] -translate-x-1/2 rounded-full bg-hairline-strong" aria-hidden="true" />}
     <span className="relative z-10 flex h-[22px] w-6 shrink-0 items-center justify-center" aria-hidden="true">
       {state === "complete" ? (
-        <span className={`flex size-[22px] items-center justify-center rounded-full ${mutedComplete ? "bg-surface-3 text-muted-foreground" : "bg-success-surface text-success"}`}>
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-success-solid text-white">
           <Check className="size-3.5 stroke-[2.5]" />
         </span>
       ) : state === "failed" ? (
-        <span className="flex size-[22px] items-center justify-center rounded-full bg-danger-surface text-danger">
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-danger-solid text-white">
           <X className="size-3.5 stroke-[2.5]" />
         </span>
       ) : state === "canceled" ? (
-        <span className="flex size-[22px] items-center justify-center rounded-full bg-surface-3 text-muted-foreground">
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-neutral-solid text-white">
           <X className="size-3.5 stroke-[2.5]" />
         </span>
       ) : state === "current" ? (
-        <span className="relative flex size-[22px] items-center justify-center rounded-full bg-[#FEF3C7] dark:bg-warning-surface">
-          <span className="absolute size-2 rounded-full bg-[#D97706]/45 motion-safe:animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite] dark:bg-warning/40" />
-          <span className="relative size-2 rounded-full bg-[#D97706] dark:bg-warning" />
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-warning-solid text-white">
+          <Clock className="size-3.5 stroke-[2.25]" />
         </span>
       ) : state === "expired" ? (
-        <span className="flex size-[22px] items-center justify-center rounded-full bg-surface-3 text-muted-foreground">
-          <Clock className="size-3.5" />
+        <span className="flex size-[22px] items-center justify-center rounded-full bg-neutral-solid text-white">
+          <Clock className="size-3.5 stroke-[2.25]" />
         </span>
       ) : (
-        <span className="size-5 rounded-full border-[1.5px] border-[#D1D5DB] bg-white dark:border-hairline-strong dark:bg-surface-2" />
+        <span className="size-5 rounded-full border-[1.5px] border-hairline-strong bg-surface-1 dark:bg-surface-2" />
       )}
     </span>
-    <span className="grid min-w-0 pt-0.5"><span className={`text-[14px] font-semibold leading-5 tracking-[-0.01em] ${mutedTitle ? "text-muted-foreground" : "text-foreground"}`}>{title}</span>{detail ? <span className="type-subtitle mt-0.5">{detail}</span> : null}</span>
+    <span className="grid min-w-0 pt-0.5"><span className={`text-[13px] font-medium leading-[18px] tracking-[-0.005em] ${mutedTitle ? "text-muted-foreground" : "text-foreground"}`}>{title}</span>{detail ? <span className="type-caption mt-0.5">{detail}</span> : null}</span>
   </li>
 }
 
-export function DepositTimeline(props: { kind: "crypto"; transfer: CryptoTransfer } | { kind: "fiat"; status: FiatStatus; method?: string; flow?: "card" | "wallet" | "bank" | "blik"; declineReason?: "bank" | "funds" | "technical" | "provider" | "card"; chargeState?: "not_charged" | "charged" | "unknown"; locale?: CashierLocale; delayed?: boolean }) {
-  const transfer = props.kind === "crypto" ? props.transfer : null
-  const fiat = props.kind === "fiat" ? props : null
-  const copy = blikCopy[fiat?.locale ?? "en-GB"]
+export function DepositTimeline(props: { kind?: "fiat"; status: FiatStatus; method?: string; flow?: "card" | "wallet" | "bank" | "blik"; declineReason?: "bank" | "funds" | "technical" | "provider" | "card"; chargeState?: "not_charged" | "charged" | "unknown"; locale?: CashierLocale; delayed?: boolean }) {
+  const copy = blikCopy[props.locale ?? "en-GB"]
 
-  const completed = transfer ? transfer.status === "credited" : fiat?.status === "success"
-  const creditPending = transfer ? isCryptoCreditPending(transfer) : false
-  const failed = fiat?.status === "failed"
-  const canceled = fiat?.status === "canceled"
-  const expired = fiat?.status === "expired"
-  const unknown = fiat?.status === "unknown"
+  const completed = props.status === "success"
+  const failed = props.status === "failed"
+  const canceled = props.status === "canceled"
+  const expired = props.status === "expired"
+  const unknown = props.status === "unknown"
   const terminal = Boolean(failed || canceled || expired)
-  const currentIndex = transfer ? creditPending ? 2 : { detected: 0, confirming: 1, credited: 2 }[transfer.status] : fiat?.status === "success" ? 2 : 1
-  const failedDetail = fiat?.declineReason === "bank" ? "Your bank declined it."
-    : fiat?.declineReason === "funds" ? "Your bank declined it for insufficient funds."
-    : copy.failedDetail
-  const startedDetail = fiat?.flow === "card" ? "We sent the payment to your card provider."
-    : fiat?.flow === "bank" ? "We sent the transfer request to your bank."
-    : fiat?.flow === "wallet" ? "We sent the payment to your provider."
-    : copy.startedDetail
-  const confirmedDetail = fiat?.flow === "bank" ? "The transfer arrived."
-    : fiat?.flow === "wallet" ? "Confirmed by your provider."
-    : copy.confirmedDetail
-  const pendingDetail = fiat?.flow === "bank" ? "Waiting for the transfer to arrive."
-    : fiat?.flow === "wallet" ? "Waiting for your provider to confirm."
-    : copy.pendingDetail
-  const balanceFuture = fiat?.flow === "bank" ? "After the transfer arrives." : copy.balanceFuture
+  const currentIndex = props.status === "success" ? 2 : 1
+  const providerLabel = props.method || "your provider"
+  const isBlik = props.flow === "blik" || (!props.flow && props.method === "BLIK")
 
-  const steps = transfer ? [
-    { title: "Detected", detail: "Transfer found on the network." },
-    { title: "Confirming", detail: transfer.status === "detected" ? "Waiting for network confirmations." : `${Math.min(transfer.confirmations, transfer.requiredConfirmations)} of ${transfer.requiredConfirmations} network confirmations.` },
-    { title: completed ? "Added to your balance" : "Waiting to be added", detail: completed ? "Your deposit is available." : creditPending ? "Network confirmations complete. Waiting for balance credit." : "After the required confirmations." },
-  ] : [
+  const startedDetail =
+    props.flow === "card"
+      ? "Sent to your card issuer for approval."
+      : props.flow === "bank"
+        ? "Transfer request sent to your bank."
+        : props.flow === "wallet"
+          ? `Sent to ${providerLabel} for confirmation.`
+          : copy.startedDetail
+
+  const confirmedDetail =
+    props.flow === "card"
+      ? "Approved by your card issuer."
+      : props.flow === "bank"
+        ? "Transfer confirmed by your bank."
+        : props.flow === "wallet"
+          ? `Approved by ${providerLabel}.`
+          : copy.confirmedDetail
+
+  const pendingTitle =
+    props.flow === "card"
+      ? "Awaiting 3D Secure"
+      : props.flow === "bank"
+        ? "Awaiting bank confirmation"
+        : props.flow === "wallet"
+          ? "Awaiting confirmation"
+          : copy.pendingStep
+
+  const pendingDetail =
+    props.flow === "card"
+      ? "Approve the security check if your bank prompts you."
+      : props.flow === "bank"
+        ? "Waiting for your bank to confirm the transfer."
+        : props.flow === "wallet"
+          ? `Waiting for ${providerLabel} to confirm.`
+          : copy.pendingDetail
+
+  const checkingTitle =
+    props.flow === "card"
+      ? "Confirming with card issuer"
+      : props.flow === "wallet"
+        ? `Confirming with ${providerLabel}`
+        : copy.checkingStep
+
+  const checkingDetail =
+    props.flow === "card"
+      ? "Waiting for a final update from your card issuer."
+      : props.flow === "wallet"
+        ? `Waiting for a final update from ${providerLabel}.`
+        : copy.checkingDetail
+
+  const failedTitle =
+    props.declineReason === "bank" || props.declineReason === "funds" || props.declineReason === "card"
+      ? "Payment declined"
+      : copy.failedStep
+
+  const failedDetail =
+    props.declineReason === "bank"
+      ? "Declined by your bank."
+      : props.declineReason === "funds"
+        ? "Not enough funds in your account."
+        : props.declineReason === "card"
+          ? "Declined by your card issuer."
+          : props.declineReason === "provider"
+            ? "The payment provider couldn't process this."
+            : props.declineReason === "technical"
+              ? "Lost connection before confirmation."
+              : copy.failedDetail
+
+  const expiredTitle = isBlik ? copy.expiredStep : "Request expired"
+  const expiredDetail = isBlik ? copy.expiredDetail : "No confirmation received before timeout."
+
+  const balanceFuture =
+    props.flow === "bank"
+      ? "Credited as soon as the transfer arrives."
+      : copy.balanceFuture
+
+  const steps = [
     { title: copy.startedStep, detail: startedDetail },
     {
-      title: completed ? copy.confirmedStep : canceled ? copy.canceledStep : failed ? copy.failedStep : expired ? copy.expiredStep : unknown || fiat?.delayed ? copy.checkingStep : copy.pendingStep,
-      detail: completed ? confirmedDetail
-        : canceled ? copy.canceledDetail
-        : failed ? failedDetail
-        : expired ? copy.expiredDetail
-        : unknown || fiat?.delayed ? copy.checkingDetail
-        : fiat?.flow === "blik" ? undefined
-        : fiat?.method === "Card" ? "Confirm the payment if your bank asks."
-        : pendingDetail,
+      title: completed
+        ? copy.confirmedStep
+        : canceled
+          ? copy.canceledStep
+          : failed
+            ? failedTitle
+            : expired
+              ? expiredTitle
+              : unknown || props.delayed
+                ? checkingTitle
+                : pendingTitle,
+      detail: completed
+        ? confirmedDetail
+        : canceled
+          ? copy.canceledDetail
+          : failed
+            ? failedDetail
+            : expired
+              ? expiredDetail
+              : unknown || props.delayed
+                ? checkingDetail
+                : pendingDetail,
     },
     { title: copy.balanceStep, detail: completed ? copy.balanceDone : terminal ? undefined : balanceFuture },
   ]
 
-  return <ol className="grid" aria-label={transfer ? "Deposit progress" : "Deposit status"}>{steps.map((step, index) => {
+  return <ol className="grid" aria-label="Deposit status">{steps.map((step, index) => {
     const state: StepState = completed
       ? "complete"
       : index < currentIndex
@@ -105,8 +173,8 @@ export function DepositTimeline(props: { kind: "crypto"; transfer: CryptoTransfe
           ? failed ? "failed" : canceled ? "canceled" : expired ? "expired" : "current"
           : terminal ? "unreached" : "upcoming"
     const isBalanceStep = index === steps.length - 1
-    const title = isBalanceStep && !transfer ? (completed ? copy.balanceStep : terminal ? copy.balanceNotAdded : copy.balanceWillAdd) : step.title
-    const detail = isBalanceStep && !transfer && !completed && !terminal ? balanceFuture : step.detail
-    return <DepositTimelineStep key={title} title={title} detail={detail} state={state} current={state === "current"} connector={index < steps.length - 1} connectorComplete={completed || (!terminal && index < currentIndex)} mutedComplete={!transfer && terminal && index < currentIndex} />
+    const title = isBalanceStep ? (completed ? copy.balanceStep : terminal ? copy.balanceNotAdded : copy.balanceWillAdd) : step.title
+    const detail = isBalanceStep && !completed && !terminal ? balanceFuture : step.detail
+    return <DepositTimelineStep key={`${index}-${title}`} title={title} detail={detail} state={state} current={state === "current"} connector={index < steps.length - 1} />
   })}</ol>
 }

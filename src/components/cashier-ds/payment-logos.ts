@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { CreditCard, Landmark, Wallet, Coins } from "lucide-react"
+import { CreditCard, Landmark, Wallet } from "lucide-react"
 import { PaymentBlik } from "@tabler/payments-react"
 
 /**
@@ -23,7 +23,6 @@ export type PaymentLogoId =
   | "skrill" | "neteller" | "revolut" | "muchbetter" | "jeton" | "mifinity" | "payz"
   | "applepay" | "googlepay"
   | "paysafecard" | "neosurf"
-  | "crypto" | "binance-pay"
 
 type Logo = {
   /** Path under /public, self-hosted. */
@@ -59,8 +58,6 @@ const logos: Record<PaymentLogoId, Logo> = {
   googlepay: { src: "/payment-logos/google-pay.svg", fallback: Wallet, wide: true },
   paysafecard: { src: "/payment-logos/paysafecard.svg", fallback: Wallet, wide: true },
   neosurf: { src: "/payment-logos/neosurf.svg", fallback: Wallet, wide: true },
-  crypto: { fallback: Coins },
-  "binance-pay": { src: "/payment-logos/binance.svg", fallback: Coins },
 }
 
 /** Logo path for a method, or undefined when the method should use its

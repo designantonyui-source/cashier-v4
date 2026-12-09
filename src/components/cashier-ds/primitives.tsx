@@ -4,11 +4,11 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleAlert,
-  CircleCheck,
-  CircleX,
   Clock,
   Delete,
+  Eye,
+  EyeOff,
+  Gift,
   Info,
   Landmark,
   Loader2,
@@ -59,6 +59,7 @@ export function CashierSurface({
     <CashierSurfaceContext.Provider value={surfaceEl}>
       <section
         ref={setSurfaceEl}
+        data-cashier-surface=""
         aria-label={label}
         style={showGlow ? { backgroundImage: "var(--surface-glow)" } : undefined}
         className={cn(
@@ -104,7 +105,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       className={cn(
-        "relative flex size-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-transparent text-foreground/80 transition-[background-color,border-color,color,transform] duration-150 before:absolute before:-inset-1 before:content-[''] hover:border-hairline-strong hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-40 [&_svg]:stroke-[1.65]",
+        "relative flex size-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface-1 text-foreground/80 transition-[background-color,box-shadow,color,transform] duration-150 before:absolute before:-inset-1 before:content-[''] hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-40 dark:border dark:border-hairline dark:bg-transparent dark:hover:border-hairline-strong dark:hover:bg-foreground/[0.04]",
         className,
       )}
       {...props}
@@ -116,22 +117,38 @@ export function IconButton({
 
 export function CashierHeader({
   title,
+  titleBadge,
+  titleVisual,
   subtitle,
+  subtitleHidden = false,
   onBack,
   onClose,
   leading,
   trailing,
   seamless = false,
+  titleRef,
   className,
 }: {
   title: string
+  titleBadge?: ReactNode
+  /** Replaces the visible title text with a brand wordmark; the string title stays for screen readers. */
+  titleVisual?: ReactNode
   subtitle?: ReactNode
   onBack?: () => void
   onClose?: () => void
   leading?: ReactNode
   trailing?: ReactNode
+  /**
+   * Keeps the subtitle row in the layout but visually hidden. Use it for headers
+   * that reveal a subtitle on scroll: the header height never changes, so the
+   * content below it does not shift, and the title glides instead of snapping.
+   */
+  subtitleHidden?: boolean
   /** Hides the bottom divider and backdrop fill while at rest over the Home Hub glow. */
   seamless?: boolean
+  /** Focus target for screen changes: callers focus the title so keyboard
+   * users are not dropped back to the document root on a pushed screen. */
+  titleRef?: Ref<HTMLHeadingElement>
   className?: string
 }) {
   // Keep Close pinned on the trailing side across every screen so it never
@@ -141,7 +158,8 @@ export function CashierHeader({
   return (
     <header
       className={cn(
-        "relative z-10 flex h-14 shrink-0 items-center justify-between border-b px-4 transition-[background-color,border-color,box-shadow] duration-150",
+        "relative z-10 flex shrink-0 items-center justify-between border-b px-5 transition-[background-color,border-color,box-shadow] duration-150",
+        subtitle ? "h-[60px]" : "h-14",
         seamless
           ? "border-transparent bg-transparent"
           : "border-hairline bg-background/85 backdrop-blur-xl",
@@ -165,12 +183,47 @@ export function CashierHeader({
       ) : (
         <span className="size-9 shrink-0" aria-hidden="true" />
       )}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-6.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
-        <h1 className="type-headline max-w-full truncate">
-          {title}
-        </h1>
+      <div
+        className={cn(
+          "pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-6.5rem)] -translate-x-1/2 flex-col items-center text-center transition-transform duration-150 ease-out motion-reduce:transition-none",
+          // The subtitle row (2px gap + 16px line) always occupies space. While it
+          // is hidden the stack drops by half of that row so the title sits in the
+          // optical centre of the header, level with the icon buttons.
+          subtitleHidden ? "-translate-y-[calc(50%-9px)]" : "-translate-y-1/2",
+        )}
+      >
+        <div className="inline-flex max-w-full items-center justify-center gap-1.5">
+          {titleBadge ? (
+            <span
+              className="inline-flex h-6 w-[38px] shrink-0 items-center justify-center [&>*]:origin-center [&>*]:scale-[0.82]"
+              aria-hidden="true"
+            >
+              {titleBadge}
+            </span>
+          ) : null}
+          <h1
+            ref={titleRef}
+            tabIndex={titleRef ? -1 : undefined}
+            className={cn("type-headline max-w-full truncate", titleRef && "outline-none")}
+          >
+            {titleVisual ? (
+              <>
+                <span className="sr-only">{title}</span>
+                {titleVisual}
+              </>
+            ) : (
+              title
+            )}
+          </h1>
+        </div>
         {subtitle ? (
-          <div className="pointer-events-auto mt-0.5 max-w-full truncate text-[12px] leading-4 tabular-nums text-muted-foreground">
+          <div
+            inert={subtitleHidden || undefined}
+            className={cn(
+              "mt-0.5 h-4 max-w-full truncate text-[12px] leading-4 tabular-nums text-muted-foreground transition-opacity duration-150 motion-reduce:transition-none",
+              subtitleHidden ? "pointer-events-none opacity-0" : "pointer-events-auto opacity-100",
+            )}
+          >
             {subtitle}
           </div>
         ) : null}
@@ -192,16 +245,30 @@ export function CashierHeader({
 export function CashierSheet({
   open,
   title,
+  description,
+  headerContent,
+  headerRight,
+  headerBackground,
+  titleAlign = "left",
   onClose,
   children,
   footer,
+  compact = false,
   className,
 }: {
   open: boolean
   title: string
+  /** Optional helper line rendered cleanly inside the sheet header directly under the title. */
+  description?: ReactNode
+  headerContent?: ReactNode
+  headerRight?: ReactNode
+  headerBackground?: string
+  titleAlign?: "left" | "center"
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /** Opt out of the iOS-detent minimum height for intentionally tiny sheets (confirmations). */
+  compact?: boolean
   className?: string
 }) {
   const surfaceEl = useContext(CashierSurfaceContext)
@@ -224,7 +291,12 @@ export function CashierSheet({
         ) ?? [],
       )
 
-    getFocusable()[0]?.focus()
+    const autofocusEl = dialog?.querySelector<HTMLElement>("[data-autofocus]:not([disabled])")
+    if (autofocusEl) {
+      autofocusEl.focus({ preventScroll: true })
+    } else {
+      getFocusable()[0]?.focus()
+    }
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
@@ -271,7 +343,7 @@ export function CashierSheet({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/30 backdrop-blur-[3px] transition-opacity duration-300 dark:bg-black/55"
       />
       <div
         ref={dialogRef}
@@ -280,18 +352,102 @@ export function CashierSheet({
         aria-label={title}
         onKeyDown={trapFocus}
         className={cn(
-          "relative z-10 max-h-[86%] overflow-y-auto rounded-t-sheet border-t border-hairline-strong bg-surface-1 px-5 pb-6 pt-5 shadow-[0_-24px_80px_rgba(0,0,0,0.6)] animate-in slide-in-from-bottom-6 duration-200 ease-out motion-reduce:animate-none",
+          "relative z-10 flex max-h-[86%] flex-col overflow-hidden rounded-t-sheet border-t border-hairline bg-surface-1 shadow-[var(--shadow-sheet)] animate-in slide-in-from-bottom-6 duration-300 ease-out motion-reduce:animate-none dark:border-t dark:border-hairline-strong",
+          // iOS-style detents: content sheets never collapse below the medium
+          // detent, so a one-row list still reads as an intentional surface.
+          compact ? "min-h-0" : "min-h-[var(--sheet-min-h,46%)]",
           className,
         )}
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="type-title">{title}</h2>
-          <IconButton label={`Close ${title}`} onClick={onClose}>
-            <X className="size-[15px]" aria-hidden="true" />
-          </IconButton>
+        {headerBackground ? (
+          <span
+            aria-hidden="true"
+            style={{ backgroundImage: headerBackground }}
+            className={cn(
+              "pointer-events-none absolute inset-x-0 top-0 rounded-t-sheet",
+              // Stretch the tint behind hero headers (taller than the 56px title bar).
+              titleAlign === "center" && headerContent ? "h-20" : "h-16",
+            )}
+          />
+        ) : null}
+        {titleAlign === "center" ? (
+          <div
+            className={cn(
+              "relative z-[1] flex shrink-0 items-center px-5",
+              // Content lockups (e.g. the repeat-sheet card chip) get a hero header
+              // with breathing room above the mark; plain titles keep the 56px bar.
+              headerContent ? "pt-5 pb-1" : "h-14",
+              !headerBackground && "border-b border-hairline",
+            )}
+          >
+            <div className="relative flex w-full items-center justify-center">
+              {headerContent ? (
+                <div className="flex max-w-[calc(100%-5.5rem)] items-center justify-center">
+                  {headerContent}
+                </div>
+              ) : (
+                <h2 className="type-headline max-w-[calc(100%-5.5rem)] truncate text-center font-semibold">
+                  {title}
+                </h2>
+              )}
+              <IconButton
+                label={`Close ${title}`}
+                onClick={onClose}
+                className={cn(
+                  "absolute right-0",
+                  headerBackground && "bg-surface-1 dark:bg-surface-2",
+                )}
+              >
+                <X className="size-[15px]" aria-hidden="true" />
+              </IconButton>
+            </div>
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "relative z-[1] flex shrink-0 justify-between gap-3 px-5",
+              description ? "items-start py-3.5" : "h-14 items-center",
+              !headerBackground && "border-b border-hairline",
+            )}
+          >
+            {headerContent ? (
+              <div className="flex min-w-0 flex-1 items-center">{headerContent}</div>
+            ) : (
+              <div className="min-w-0 flex-1">
+                <h2 className="type-title truncate">{title}</h2>
+                {description ? (
+                  <p className="type-subtitle mt-0.5 text-pretty">{description}</p>
+                ) : null}
+              </div>
+            )}
+            <div className="flex shrink-0 items-center gap-2">
+              {headerRight}
+              <IconButton
+                label={`Close ${title}`}
+                onClick={onClose}
+                className={cn(
+                  headerBackground && "bg-surface-1 dark:bg-surface-2",
+                )}
+              >
+                <X className="size-[15px]" aria-hidden="true" />
+              </IconButton>
+            </div>
+          </div>
+        )}
+        <div
+          className={cn(
+            "relative z-[1] min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5",
+            titleAlign === "center" && headerContent ? "pt-3" : "pt-4",
+            footer ? "pb-5" : "pb-6",
+          )}
+        >
+          {children}
         </div>
-        {children}
-        {footer ? <div className="mt-5">{footer}</div> : null}
+        {footer ? (
+          <div className="relative z-[1] shrink-0 border-t border-hairline bg-surface-1 px-5 pt-4 pb-5">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>
   )
@@ -309,16 +465,19 @@ const actionButtonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-[var(--button-bg-primary)] font-semibold tracking-[-0.01em] text-[var(--button-text-primary)] shadow-[var(--button-shadow-primary,0_2px_8px_rgba(124,58,237,0.2))] hover:bg-[var(--button-bg-primary-hover)] active:bg-[var(--button-bg-primary-hover)] disabled:bg-surface-3 disabled:text-muted-foreground disabled:shadow-none disabled:opacity-100",
+          "bg-[var(--button-bg-primary)] font-medium text-[var(--button-text-primary)] hover:bg-[var(--button-bg-primary-hover)] active:bg-[var(--button-bg-primary-hover)]",
         secondary:
-          "bg-[var(--button-bg-secondary)] font-medium tracking-[-0.01em] text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary-hover)]",
-        ghost: "bg-transparent font-medium tracking-[-0.01em] text-foreground hover:bg-surface-2",
-        danger: "bg-danger-surface font-semibold tracking-[-0.01em] text-danger hover:bg-danger/20",
+          "bg-[var(--button-bg-secondary)] font-medium text-[var(--button-text-secondary)] hover:bg-[var(--button-bg-secondary-hover)] dark:ring-1 dark:ring-hairline",
+        support:
+          "bg-white font-medium text-[var(--button-text-secondary)] ring-1 ring-hairline hover:bg-[var(--button-bg-secondary)] dark:bg-[var(--button-bg-secondary)] dark:hover:bg-[var(--button-bg-secondary-hover)] dark:ring-hairline",
+        ghost:
+          "bg-surface-1/80 font-medium text-foreground ring-1 ring-hairline hover:bg-surface-2 dark:bg-surface-2/60 dark:hover:bg-surface-2",
+        danger: "bg-danger-surface font-medium text-danger hover:bg-danger/20",
       },
       size: {
-        lg: "h-[52px] px-6 text-[14.5px] leading-5",
-        md: "h-12 px-5 text-[14.5px] leading-5",
-        sm: "h-10 px-4 text-[13px] leading-4",
+        lg: "h-[50px] px-6 text-[17px] leading-[22px] tracking-[-0.01em]",
+        md: "h-11 px-5 text-[15px] leading-5 tracking-[-0.006em]",
+        sm: "h-9 px-4 text-[13px] leading-4 tracking-[-0.005em]",
       },
       fullWidth: {
         true: "w-full",
@@ -352,7 +511,7 @@ export function ActionButton({
   disabled,
   ...props
 }: ActionButtonProps) {
-  const resolvedSize = size ?? (variant === "secondary" ? "md" : "lg")
+  const resolvedSize = size ?? "lg"
   return (
     <button
       type="button"
@@ -378,8 +537,8 @@ export function ActionButton({
 
 /**
  * Standardized support trigger with consistent icon and hierarchy across all flows.
- * Defaults to `48px` (`size="md"`) for secondary, `52px` (`size="lg"`) for primary,
- * and `40px` (`size="sm"`) for ghost/compact utility contexts.
+ * Defaults to `50px` (`size="lg"`) to match stacked `ActionButton` pills, with
+ * `size="md"` (`44px`) and `size="sm"` (`36px`) for inline or paired utility rows.
  */
 export function SupportButton({
   label = "Contact support",
@@ -390,10 +549,11 @@ export function SupportButton({
 }: Omit<ActionButtonProps, "children" | "leadingIcon"> & {
   label?: string
 }) {
-  const resolvedSize = size ?? (variant === "secondary" ? "md" : variant === "ghost" ? "sm" : "lg")
+  const resolvedSize = size ?? "lg"
+  const resolvedVariant = variant === "secondary" ? "support" : variant
   return (
     <ActionButton
-      variant={variant}
+      variant={resolvedVariant}
       size={resolvedSize}
       leadingIcon={<MessageCircleQuestionMark className={cn("shrink-0", resolvedSize === "sm" ? "size-3.5" : "size-4")} aria-hidden="true" />}
       className={className}
@@ -407,7 +567,7 @@ export function SupportButton({
 /**
  * Brand-compliant Apple Pay & Google Pay express checkout buttons.
  * Uses solid black in Light mode and solid white in Dark mode per Apple Pay HIG
- * and Google Pay brand guidelines, while matching the cashier's 52px pill shape.
+ * and Google Pay brand guidelines, while matching the cashier's 50px iOS capsule.
  */
 export function ExpressPayButton({
   provider,
@@ -424,10 +584,10 @@ export function ExpressPayButton({
       disabled={disabled}
       aria-label={isApple ? "Pay with Apple Pay" : "Pay with Google Pay"}
       className={cn(
-        "inline-flex h-[52px] w-full items-center justify-center gap-1.5 rounded-full px-5 font-medium transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985]",
-        "bg-[#000000] text-[#FFFFFF] shadow-[var(--shadow-soft)] hover:bg-[#1A1A1A] active:bg-[#1A1A1A]",
+        "inline-flex h-[50px] w-full items-center justify-center gap-1.5 rounded-full px-5 font-medium transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985]",
+        "bg-[#000000] text-[#FFFFFF] hover:bg-[#1A1A1A] active:bg-[#1A1A1A]",
         "dark:bg-[#FFFFFF] dark:text-[#000000] dark:hover:bg-[#EAEAEA] dark:active:bg-[#EAEAEA]",
-        "disabled:pointer-events-none disabled:bg-surface-3 disabled:text-muted-foreground disabled:shadow-none disabled:dark:bg-surface-3 disabled:dark:text-muted-foreground",
+        "disabled:pointer-events-none disabled:bg-surface-3 disabled:text-muted-foreground disabled:dark:bg-surface-3 disabled:dark:text-muted-foreground",
         className,
       )}
       {...props}
@@ -516,8 +676,8 @@ export function MoneyText({
       : size === "hero"
         ? "type-money-lg"
         : size === "card"
-          ? "text-[15px] leading-5 tracking-[-0.015em] font-semibold tabular-nums"
-          : "text-[14px] leading-5 tracking-[-0.01em] font-semibold tabular-nums"
+          ? "text-[15px] leading-5 tracking-[-0.006em] font-semibold tabular-nums"
+          : "text-[15px] leading-5 tracking-[-0.01em] font-semibold tabular-nums"
 
   const toneClass = muted ? "text-text-tertiary" : inheritColor ? "" : "text-foreground"
 
@@ -531,8 +691,8 @@ export function MoneyText({
       : softenDecimals
         ? size === "hero"
           ? inheritColor
-            ? "text-[24px] font-medium tracking-[-0.02em] opacity-65"
-            : "text-[24px] font-medium tracking-[-0.02em] text-text-tertiary"
+            ? "opacity-65"
+            : "text-money-secondary"
           : inheritColor
             ? "text-[0.72em] font-medium opacity-65"
             : "text-[0.72em] font-medium text-text-tertiary"
@@ -542,7 +702,7 @@ export function MoneyText({
     size === "xl"
       ? "text-[0.52em] tracking-[-0.01em]"
       : size === "hero"
-        ? "text-[24px] tracking-[-0.02em]"
+        ? "font-[var(--weight-semibold)]"
         : size === "card"
           ? "text-[0.84em] tracking-[0.01em]"
           : "text-[0.88em] tracking-[0.01em]"
@@ -551,9 +711,11 @@ export function MoneyText({
     ? "text-text-tertiary"
     : inheritColor
       ? "opacity-70"
-      : size === "hero" || size === "xl"
+      : size === "xl"
         ? "text-text-tertiary"
-        : "text-muted-foreground"
+        : size === "hero"
+          ? "text-money-secondary"
+          : "text-muted-foreground"
 
   return (
     <span className={cn("inline-flex items-baseline whitespace-nowrap", sizeClass, toneClass, className)}>
@@ -653,7 +815,7 @@ export function AmountKeypad({
             aria-label={key === "." ? "Decimal separator" : key}
             disabled={disabled}
             onClick={() => (key === "." ? onDecimal() : onDigit(key))}
-            className="flex h-14 items-center justify-center rounded-control text-[24px] font-[var(--weight-medium)] tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-14 items-center justify-center rounded-control text-[28px] font-[var(--weight-medium)] tabular-nums text-foreground transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
           >
             {key === "." ? decimalLabel : key}
           </button>
@@ -670,6 +832,8 @@ export function CurrencyAmountField({
   currency,
   locale = "pl-PL",
   error = false,
+  surface = "default",
+  variant = "field",
   describedBy,
   onChange,
 }: {
@@ -679,24 +843,98 @@ export function CurrencyAmountField({
   currency: string
   locale?: string
   error?: boolean
+  surface?: "default" | "card"
+  /**
+   * `plain` drops the field box for use inside an already-bordered card:
+   * the amount is the control, the label sits above it, and the card plus
+   * hairlines provide the structure.
+   */
+  variant?: "field" | "plain"
   describedBy?: string
   onChange: (value: string) => void
 }) {
+  // Group thousands on blur, not while typing, so the caret stays stable and
+  // the field matches the receipt and CTA formatting (`5 000`, not `5000`).
+  const [focused, setFocused] = useState(false)
+  const numericValue = Number(value)
+  const typedDecimals = (value.split(".")[1] ?? "").length
+  const displayValue = focused || !value || !Number.isFinite(numericValue)
+    ? value
+    : new Intl.NumberFormat(locale, {
+        useGrouping: true,
+        minimumFractionDigits: typedDecimals,
+        maximumFractionDigits: Math.max(typedDecimals, 2),
+      }).format(numericValue)
+
+  if (variant === "plain") {
+    return (
+      <div className="group grid gap-1.5">
+        <label
+          htmlFor={id}
+          className={cn(
+            "type-section-label text-center transition-colors",
+            "group-focus-within:text-primary",
+            error && "group-focus-within:text-danger",
+          )}
+        >
+          {label}
+        </label>
+        <label
+          className={cn(
+            "flex w-full cursor-text items-baseline justify-center gap-2 rounded-control border border-hairline bg-surface-1 px-4 py-2.5 transition-[border-color,box-shadow,background-color] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring/20 dark:border-hairline-strong dark:focus-within:border-primary dark:focus-within:ring-ring/25",
+            error && "border-danger/70 focus-within:border-danger focus-within:ring-danger/15 dark:border-danger/60 dark:focus-within:border-danger dark:focus-within:ring-danger/20",
+          )}
+        >
+          <input
+            id={id}
+            aria-label={`${label}, in ${currency}`}
+            inputMode="decimal"
+            autoComplete="off"
+            aria-invalid={error || undefined}
+            aria-describedby={describedBy}
+            placeholder="0"
+            value={displayValue}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(event) =>
+              onChange(normalizeAmountInput(event.target.value, locale, currencyExponent(currency)))
+            }
+            style={{ width: `${Math.max(displayValue.length, 2)}ch` }}
+            className={cn(
+              "bg-transparent text-center text-[34px] font-[var(--weight-semibold)] leading-[1.1] tracking-[-0.015em] tabular-nums text-foreground caret-primary outline-none placeholder:text-money-secondary",
+              error && "text-danger",
+            )}
+          />
+          <span
+            className="pointer-events-none text-[17px] font-[var(--weight-medium)] leading-none tracking-[0.02em] text-muted-foreground"
+            aria-hidden="true"
+          >
+            {currency}
+          </span>
+        </label>
+      </div>
+    )
+  }
+
   return (
     <div className="relative">
       <FloatingInput
         id={id}
         label={label}
+        aria-label={`${label}, in ${currency}`}
         inputMode="decimal"
         autoComplete="off"
         error={error}
+        surface={surface}
         aria-invalid={error}
         aria-describedby={describedBy}
-        value={value}
+        value={displayValue}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onChange={(event) =>
           onChange(normalizeAmountInput(event.target.value, locale, currencyExponent(currency)))
         }
-        inputClassName="h-[60px] pr-16 pt-5 text-[22px] font-[var(--weight-semibold)] leading-7 tracking-[-0.02em] tabular-nums"
+        inputClassName="h-14 pr-16 pt-5 text-[22px] font-[var(--weight-semibold)] leading-7 tracking-[-0.01em] tabular-nums"
       />
       <span
         className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[13px] font-[var(--weight-medium)] tracking-[0.04em] text-muted-foreground"
@@ -728,7 +966,11 @@ export function QuickAmounts({
       role="group"
       aria-label="Quick amounts"
       className={cn("grid min-w-0 gap-2", className)}
-      style={{ gridTemplateColumns: `repeat(${Math.max(1, amounts.length)}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: `repeat(${Math.max(1, amounts.length)}, minmax(0, ${
+          amounts.length === 1 ? "132px" : "1fr"
+        }))`,
+      }}
     >
       {amounts.map((amount) => (
         <button
@@ -737,12 +979,12 @@ export function QuickAmounts({
           aria-pressed={value === amount}
           onClick={() => onSelect(amount)}
           className={cn(
-            "h-11 min-w-0 flex-1 truncate rounded-[var(--radius-button,999px)] px-3 text-[14px] leading-5 tabular-nums transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
+            "h-9 min-w-0 flex-1 truncate rounded-[var(--radius-button,999px)] px-3 text-[13px] leading-5 tracking-[-0.005em] tabular-nums transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.985]",
             value === amount
-              ? "border border-primary bg-accent-soft font-[var(--weight-semibold)] text-primary"
+              ? "bg-primary font-[var(--weight-semibold)] text-primary-foreground"
               : surface === "card"
-                ? "border border-[#E2E5EC] bg-white font-[var(--weight-medium)] text-foreground hover:border-[#D4D8E2] hover:bg-surface-2 dark:border-hairline-strong dark:bg-surface-1 dark:text-foreground dark:hover:bg-surface-3"
-                : "border border-[#E2E5EC] bg-white font-[var(--weight-medium)] text-foreground hover:bg-surface-2 dark:border-hairline dark:bg-surface-2 dark:text-foreground dark:hover:bg-surface-3",
+                ? "border border-hairline bg-surface-1 font-[var(--weight-medium)] text-foreground hover:border-hairline-strong hover:bg-surface-3 dark:border-transparent dark:bg-surface-3 dark:hover:bg-white/[0.12]"
+                : "border border-transparent bg-well font-[var(--weight-medium)] text-foreground hover:bg-well-strong",
           )}
         >
           {format(amount)}
@@ -777,16 +1019,16 @@ export function OptionCard({
         type="button"
         onClick={onClick}
         className={cn(
-          "group flex w-full flex-col items-start gap-5 rounded-card bg-surface-2 p-5 text-left ring-1 ring-hairline transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.995]",
+          "group flex w-full flex-col items-start gap-5 rounded-card bg-surface-2 p-5 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
           className,
         )}
       >
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-3 ring-1 ring-hairline">
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-3">
           {icon}
         </span>
         <span className="min-w-0">
           <span className="type-headline block">{title}</span>
-          <span className="type-subhead mt-1 block text-muted-foreground">
+          <span className="type-subhead mt-0.5 block text-muted-foreground">
             {description}
           </span>
         </span>
@@ -799,11 +1041,11 @@ export function OptionCard({
       type="button"
       onClick={onClick}
       className={cn(
-        "group flex w-full items-center gap-4 rounded-card bg-surface-2 p-4 text-left ring-1 ring-hairline transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.995]",
+        "group flex w-full items-center gap-4 rounded-card bg-surface-2 p-4 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
         className,
       )}
     >
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface-3 ring-1 ring-hairline">
+      <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface-3">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -834,24 +1076,26 @@ export function BalanceCard({
   className?: string
 }) {
   return (
-    <div className={cn("flex items-center gap-3 rounded-card bg-surface-2 p-4 ring-1 ring-hairline", className)}>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3 ring-1 ring-hairline">
+    <div className={cn("flex items-center gap-3 rounded-card bg-surface-2 p-4", className)}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-3">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] leading-4 text-muted-foreground">{label}</p>
         <p className="mt-1">
-          <MoneyText value={value} size="hero" className="text-[24px] leading-7" />
+          <MoneyText value={value} size="hero" className="text-[22px] leading-7" />
         </p>
       </div>
       {action && onAction ? (
-        <button
-          type="button"
+        <ActionButton
+          variant="primary"
+          size="sm"
+          fullWidth={false}
           onClick={onAction}
-          className="h-9 shrink-0 rounded-full bg-[var(--button-bg-primary)] px-4 text-[14px] font-[var(--weight-semibold)] tracking-[-0.01em] text-[var(--button-text-primary)] transition-colors hover:bg-[var(--button-bg-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
+          className="shrink-0 focus-visible:ring-offset-surface-2"
         >
           {action}
-        </button>
+        </ActionButton>
       ) : null}
     </div>
   )
@@ -925,7 +1169,7 @@ export function MethodGroup({
       aria-label={label}
       onKeyDown={moveSelection}
       className={cn(
-        "method-inset-group overflow-hidden rounded-card border border-[#ECEEF2] bg-white shadow-none dark:border-hairline dark:bg-surface-2",
+        "grid min-w-0 grid-cols-1 gap-2",
         className,
       )}
     >
@@ -958,7 +1202,7 @@ export function SelectionIndicator({
   ) : (
     <span
       className={cn(
-        "size-[26px] shrink-0 border-[1.3px] border-hairline bg-surface-3 transition-colors",
+        "size-[26px] shrink-0 border-[1.3px] border-hairline-strong bg-surface-1 transition-colors dark:border-hairline-strong dark:bg-transparent",
         radius,
         className,
       )}
@@ -1054,7 +1298,7 @@ export function Switch({
       }}
       className={cn(
         "relative h-7 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 disabled:pointer-events-none disabled:opacity-45",
-        checked ? "bg-primary" : "bg-[#E4E4E7] dark:bg-surface-3 dark:ring-1 dark:ring-hairline-strong",
+        checked ? "bg-primary" : "bg-hairline-strong dark:bg-surface-3 dark:ring-1 dark:ring-hairline-strong",
         className,
       )}
       {...props}
@@ -1070,10 +1314,100 @@ export function Switch({
   )
 }
 
+/**
+ * Standard form-zone container on the cashier sheet. Groups one coherent step
+ * (amount entry, authorization details, or bonus) on a soft surface card with
+ * an optional unified `type-section-label` header and trailing action.
+ */
+export function FormCard({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title?: string
+  action?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn("grid gap-3 rounded-card bg-surface-2 p-4", className)}>
+      {title || action ? (
+        <div className="flex items-center justify-between gap-2">
+          {title ? <h3 className="type-section-label">{title}</h3> : <span />}
+          {action}
+        </div>
+      ) : null}
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Standard preference toggle row (e.g. "Save card for later", "Save BLIK 1-Click").
+ * Single source of truth for toggle typography, spacing, and disabled states.
+ */
+export function ToggleCard({
+  id,
+  label,
+  description,
+  checked = false,
+  disabled = false,
+  onCheckedChange,
+  variant = "card",
+  className,
+}: {
+  id: string
+  label: string
+  description?: string
+  checked?: boolean
+  disabled?: boolean
+  onCheckedChange?: (checked: boolean) => void
+  variant?: "card" | "inline"
+  className?: string
+}) {
+  const labelId = `${id}-label`
+  return (
+    <div
+      className={cn(
+        variant === "card"
+          ? "rounded-card bg-surface-2 px-4 py-3"
+          : "-mx-4 mt-2 border-t border-hairline px-4 pt-4",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <label
+          id={labelId}
+          htmlFor={id}
+          className={cn(
+            "grid min-w-0 flex-1 select-none gap-0.5",
+            disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+          )}
+        >
+          <span className="type-body-medium text-foreground">{label}</span>
+          {description ? <span className="type-caption">{description}</span> : null}
+        </label>
+        <Switch
+          id={id}
+          checked={disabled ? false : checked}
+          disabled={disabled}
+          onCheckedChange={(next) => {
+            if (!disabled) onCheckedChange?.(next)
+          }}
+          aria-labelledby={labelId}
+          className="shrink-0"
+        />
+      </div>
+    </div>
+  )
+}
+
 export function MethodRow({
   icon,
   title,
   description,
+  badge,
   selected = false,
   onClick,
   variant = "select",
@@ -1082,6 +1416,7 @@ export function MethodRow({
   icon: ReactNode
   title: string
   description?: string
+  badge?: ReactNode
   selected?: boolean
   onClick?: () => void
   /** "select" shows radio indicators (destination pickers); "navigate" shows a chevron (method lists that push a detail screen). */
@@ -1096,28 +1431,31 @@ export function MethodRow({
       tabIndex={variant === "select" ? (selected ? 0 : -1) : undefined}
       onClick={onClick}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-card border border-[#ECEEF2] bg-white px-4 py-3 text-left [.method-inset-group>&]:rounded-none [.method-inset-group>&]:border-0 transition-[background-color,transform] duration-150 hover:bg-[#FAF8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.method-inset-group>&]:focus-visible:ring-inset active:scale-[0.99] active:bg-[#F3F0FF] dark:border-hairline dark:bg-surface-2 dark:hover:bg-surface-3/60 dark:active:bg-surface-3",
-        variant === "select" && selected && "bg-[#FAF8FF] dark:bg-surface-3/50",
+        "group flex w-full min-w-0 items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3 dark:bg-surface-2 dark:hover:bg-surface-3/70 dark:active:bg-surface-3",
+        variant === "select" && selected && "bg-accent-soft ring-[1.5px] ring-inset ring-primary/35 dark:bg-surface-3",
         className,
       )}
     >
-      <span className="flex h-9 w-[50px] shrink-0 items-center justify-center">
+      <span className="flex h-8 w-[52px] shrink-0 items-center justify-center">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="type-body-medium block text-foreground">{title}</span>
+        <span className="type-body-medium block truncate text-foreground">{title}</span>
         {description ? (
-          <span className="type-subtitle mt-0.5 block">{description}</span>
+          <span className="type-subtitle mt-0.5 block truncate">{description}</span>
         ) : null}
       </span>
-      {variant === "select" ? (
-        <SelectionIndicator selected={selected} />
-      ) : (
-        <ChevronRight
-          className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary"
-          aria-hidden="true"
-        />
-      )}
+      <span className="flex shrink-0 items-center gap-2">
+        {badge ? <span className="shrink-0">{badge}</span> : null}
+        {variant === "select" ? (
+          <SelectionIndicator selected={selected} />
+        ) : (
+          <ChevronRight
+            className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary"
+            aria-hidden="true"
+          />
+        )}
+      </span>
     </button>
   )
 }
@@ -1133,7 +1471,7 @@ export type SheetPickerOption = {
 }
 
 /**
- * Shared 50×32 white brand chip with crisp 10px corners so payment and bank
+ * Shared 52×32 pill-shaped white brand chip so payment and bank
  * marks never shrink inside flex rows or get pinched at the edges.
  */
 export function PaymentChip({
@@ -1145,8 +1483,14 @@ export function PaymentChip({
 }) {
   return (
     <span
+      // 46×28 white pill that hosts payment marks. No max-width/height caps and
+      // no horizontal padding on purpose: Tabler plates (size × 1.667 wide) are
+      // allowed to overflow and are clipped centred by overflow-hidden, so each
+      // wordmark can be sized per logo for a uniform optical weight (see the
+      // per-logo size table in DESIGN-SYSTEM.md). Light-variant plates have a
+      // white background, so the clip is seamless on the white pill.
       className={cn(
-        "flex h-8 w-[50px] shrink-0 items-center justify-center overflow-hidden rounded-chip border border-[#ECEEF2] bg-white px-1.5",
+        "flex h-7 w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white dark:border dark:border-hairline dark:shadow-none",
         className,
       )}
       aria-hidden="true"
@@ -1187,7 +1531,7 @@ function SheetOptionVisual({ option }: { option: SheetPickerOption }) {
   }
   return (
     <PaymentChip>
-      <Landmark className="size-4 text-[#111111]" />
+      <Landmark className="size-4 text-foreground" />
     </PaymentChip>
   )
 }
@@ -1205,6 +1549,7 @@ export function SheetPickerField({
   options,
   onChange,
   error = false,
+  surface = "default",
   describedBy,
   className,
 }: {
@@ -1216,6 +1561,7 @@ export function SheetPickerField({
   options: SheetPickerOption[]
   onChange: (value: string) => void
   error?: boolean
+  surface?: "default" | "card"
   describedBy?: string
   className?: string
 }) {
@@ -1236,8 +1582,8 @@ export function SheetPickerField({
         aria-describedby={describedBy}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex min-h-14 w-full items-center justify-between gap-3 rounded-control border border-[#E2E5EC] bg-white px-4 py-3 text-left transition-[border-color,background-color,box-shadow,transform] duration-150 hover:border-[#D4D8E2] hover:bg-surface-2/60 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/20 active:scale-[0.99] dark:border-hairline-strong dark:bg-surface-1 dark:hover:bg-surface-3/60 dark:focus-visible:border-primary dark:focus-visible:ring-ring/25",
-          error && "border-danger/70 focus-visible:border-danger focus-visible:ring-danger/15",
+          "flex min-h-14 w-full items-center justify-between gap-3 rounded-control border border-hairline bg-surface-1 pl-3 pr-4 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-hairline-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] dark:border-hairline-strong",
+          error && "ring-[1.5px] ring-danger/70 focus-visible:ring-danger",
           className,
         )}
       >
@@ -1250,7 +1596,7 @@ export function SheetPickerField({
                 <span className="type-body-medium mt-0.5 truncate text-foreground">{selected.label}</span>
               </>
             ) : (
-              <span className="type-body truncate text-muted-foreground">{placeholder}</span>
+              <span className="type-body-medium truncate text-foreground/80">{placeholder}</span>
             )}
           </span>
         </span>
@@ -1260,13 +1606,21 @@ export function SheetPickerField({
               {previewOptions.map((option) => (
                 <span
                   key={option.value}
-                  className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E2E5EC] bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-2 ring-white dark:border-white/15 dark:ring-surface-1"
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-white p-1 ring-2 dark:border-white/15",
+                    surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
+                  )}
                 >
                   <img src={option.iconSrc} alt="" className="max-h-full max-w-full object-contain" />
                 </span>
               ))}
               {remainingCount > 0 ? (
-                <span className="type-micro inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-[#E2E5EC] bg-[#F5F6FA] text-[10.5px] font-semibold text-[#5A6072] ring-2 ring-white dark:border-white/15 dark:bg-surface-3 dark:text-muted-foreground dark:ring-surface-1">
+                <span
+                  className={cn(
+                    "type-micro inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface-1 text-[11px] font-semibold text-muted-foreground ring-2 dark:border-white/15 dark:bg-surface-3",
+                    surface === "card" ? "ring-surface-1 dark:ring-surface-1" : "ring-surface-2 dark:ring-surface-2",
+                  )}
+                >
                   +{remainingCount}
                 </span>
               ) : null}
@@ -1302,7 +1656,7 @@ export function SheetPickerField({
 /* Review and feedback                                                        */
 /* -------------------------------------------------------------------------- */
 
-const SummaryVariantContext = createContext<"card" | "receipt">("card")
+const SummaryVariantContext = createContext<"card" | "receipt" | "bare">("card")
 
 export function SummaryList({
   children,
@@ -1310,7 +1664,9 @@ export function SummaryList({
   className,
 }: {
   children: ReactNode
-  variant?: "card" | "receipt"
+  /** "card" = filled panel on the background; "receipt" = filled receipt on the background;
+   *  "bare" = flat rows inside an already-filled card (no nested fill, hairline-separated). */
+  variant?: "card" | "receipt" | "bare"
   className?: string
 }) {
   return (
@@ -1318,8 +1674,10 @@ export function SummaryList({
       <dl
         className={cn(
           variant === "receipt"
-            ? "grid rounded-[16px] border border-[#ECEEF2] bg-white px-4 py-[14px] shadow-none dark:border-hairline dark:bg-surface-2"
-            : "rounded-card bg-surface-2 px-4 py-2 ring-1 ring-hairline",
+            ? "grid rounded-card bg-surface-2 px-4 py-3"
+            : variant === "bare"
+              ? "grid"
+              : "rounded-card bg-surface-2 px-4 py-2",
           className,
         )}
       >
@@ -1347,7 +1705,7 @@ export function SummaryRow({
   className?: string
 }) {
   const variant = useContext(SummaryVariantContext)
-  const isReceipt = variant === "receipt"
+  const isReceipt = variant !== "card"
 
   return (
     <div
@@ -1355,10 +1713,10 @@ export function SummaryRow({
         "flex items-center justify-between gap-4",
         isReceipt
           ? emphasis
-            ? "mt-[10px] border-t border-[#F1F3F5] pt-[10px] dark:border-hairline"
+            ? "mt-[10px] border-t border-hairline pt-[10px] first:mt-0 first:border-t-0 dark:border-hairline"
             : "mt-2 first:mt-0"
           : emphasis
-            ? "mt-1 border-t border-hairline pb-2 pt-3"
+            ? "mt-1 border-t border-hairline pb-2 pt-3 first:mt-0 first:border-t-0"
             : "py-2",
         className,
       )}
@@ -1381,8 +1739,8 @@ export function SummaryRow({
             ? "font-semibold text-[var(--fee-free,var(--success))]"
             : "text-foreground",
           emphasis
-            ? "text-[15px] font-semibold tracking-[-0.015em]"
-            : cn("text-[14px]", !positive && "font-medium tracking-[-0.005em]"),
+            ? "text-[15px] font-semibold tracking-[-0.006em]"
+            : cn("text-[15px]", !positive && "font-medium tracking-[-0.005em]"),
           valueClassName,
         )}
       >
@@ -1395,9 +1753,9 @@ export function SummaryRow({
 type StatusTone = "success" | "warning" | "error"
 
 const statusTone: Record<StatusTone, { Icon: LucideIcon; badge: string }> = {
-  success: { Icon: CircleCheck, badge: "bg-success text-background" },
-  warning: { Icon: CircleAlert, badge: "bg-warning text-background" },
-  error: { Icon: CircleX, badge: "bg-danger text-background" },
+  success: { Icon: Check, badge: "bg-success-solid text-white" },
+  warning: { Icon: Clock, badge: "bg-warning-solid text-white" },
+  error: { Icon: X, badge: "bg-danger-solid text-white" },
 }
 
 export function StatusToast({
@@ -1418,7 +1776,7 @@ export function StatusToast({
       role={tone === "error" ? "alert" : "status"}
       aria-live={tone === "error" ? "assertive" : "polite"}
       className={cn(
-        "flex items-center gap-3 rounded-card bg-surface-2 px-4 py-3 shadow-[0_16px_48px_rgba(0,0,0,0.55)] animate-in fade-in slide-in-from-top-2 duration-200 motion-reduce:animate-none",
+        "flex items-center gap-3 rounded-card bg-surface-2 px-4 py-3 shadow-[var(--toast-shadow,0_16px_48px_rgba(0,0,0,0.55))] animate-in fade-in slide-in-from-top-2 duration-200 motion-reduce:animate-none",
         className,
       )}
       {...props}
@@ -1439,10 +1797,67 @@ export function StatusToast({
 type StatusHeadingTone = StatusTone | "neutral"
 
 const statusHeadingTone: Record<StatusHeadingTone, { Icon: LucideIcon; badge: string }> = {
-  success: { Icon: CircleCheck, badge: "bg-success-surface text-success" },
-  warning: { Icon: CircleAlert, badge: "bg-warning-surface text-warning" },
-  error: { Icon: CircleX, badge: "bg-danger-surface text-danger" },
-  neutral: { Icon: Clock, badge: "bg-surface-3 text-muted-foreground" },
+  success: { Icon: Check, badge: "bg-success-solid text-white" },
+  warning: { Icon: Clock, badge: "bg-warning-solid text-white" },
+  error: { Icon: X, badge: "bg-danger-solid text-white" },
+  neutral: { Icon: Clock, badge: "bg-neutral-solid text-white" },
+}
+
+/**
+ * Redirect interstitial for redirect-based flows (P24 / bank transfer, card 3DS):
+ * a minimal Yandex-Pay-style handoff screen — spinner, title, one short line.
+ * BLIK never shows it — the user is already in their banking app by design.
+ */
+export function RedirectPanel({
+  title = "Redirecting to your bank",
+  description = "Confirm your deposit there — we'll bring you right back.",
+  className,
+}: {
+  title?: string
+  description?: string
+  className?: string
+}) {
+  return (
+    <div className={cn("grid place-items-center gap-3 py-2 text-center", className)} role="status">
+      <span
+        aria-hidden="true"
+        className="size-10 rounded-full border-2 border-hairline-strong border-t-primary motion-safe:animate-spin motion-reduce:animate-none"
+      />
+      <div className="grid justify-items-center gap-1">
+        <h2 className="type-title">{title}</h2>
+        <p className="type-subhead max-w-[32ch] text-balance text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Tone badge for status heroes: 48px default, 40px compact. Owns the tone
+ *  glyph map so it can be used standalone (amount-led heroes where the badge
+ *  and the money form the mark and the title renders as a caption below). */
+export function StatusBadge({
+  tone,
+  icon,
+  compact = false,
+}: {
+  tone: StatusHeadingTone
+  /** Overrides the tone glyph (e.g. pending uses Clock, not the alert glyph). */
+  icon?: LucideIcon
+  compact?: boolean
+}) {
+  const { Icon: ToneIcon, badge } = statusHeadingTone[tone]
+  const Icon = icon ?? ToneIcon
+  return (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full",
+        compact ? "size-10" : "size-12",
+        badge,
+      )}
+      aria-hidden="true"
+    >
+      <Icon className={compact ? "size-5" : "size-6"} strokeWidth={2.5} />
+    </span>
+  )
 }
 
 export function StatusHeading({
@@ -1453,6 +1868,9 @@ export function StatusHeading({
   headingRef,
   className,
   icon,
+  extraDescribedBy,
+  stable = false,
+  compact = false,
 }: {
   tone: StatusHeadingTone
   title: string
@@ -1462,38 +1880,44 @@ export function StatusHeading({
   className?: string
   /** Overrides the tone glyph (e.g. canceled vs expired share the neutral tone). */
   icon?: LucideIcon
+  /** Extra element id(s) to associate with the heading, e.g. a live countdown line. */
+  extraDescribedBy?: string
+  /** Reserve fixed one-line emphasis + two-line body slots so state changes
+   * swap text without shifting the content below (iOS-style static hero). */
+  stable?: boolean
+  /** Compact status screen: 40px badge + 17px headline title instead of the
+   * 48px badge + 20px title ceremonial hero. The amount stays the only hero. */
+  compact?: boolean
 }) {
-  const { Icon: ToneIcon, badge } = statusHeadingTone[tone]
-  const Icon = icon ?? ToneIcon
   const descriptionId = useId()
   const hasDescription = Boolean(emphasis || description)
+  const describedBy = [hasDescription || stable ? descriptionId : null, extraDescribedBy].filter(Boolean).join(" ") || undefined
   // Every tone opens the screen the same way: icon, title and
   // description are centered, matching the success layout.
   return (
-    <div className={cn("flex flex-col items-center gap-3 text-center", className)}>
-      <span
-        className={cn("flex size-12 shrink-0 items-center justify-center rounded-full", badge)}
-        aria-hidden="true"
-      >
-        <Icon className="size-6" strokeWidth={2.5} />
-      </span>
+    <div className={cn("flex flex-col items-center gap-2 text-center", compact && "gap-1.5", className)}>
+      <StatusBadge tone={tone} icon={icon} compact={compact} />
       <div className="min-w-0">
         <h2
           ref={headingRef}
           tabIndex={-1}
-          aria-describedby={hasDescription ? descriptionId : undefined}
-          className="type-title outline-none"
+          aria-describedby={describedBy}
+          className={cn("outline-none", compact ? "type-headline" : "type-title")}
         >
           {title}
         </h2>
-        {hasDescription ? (
+        {hasDescription || stable ? (
           <div id={descriptionId} className="mx-auto mt-1.5 max-w-[30ch]">
-            {emphasis ? (
-              <p className="type-subhead-medium text-pretty text-foreground">{emphasis}</p>
-            ) : null}
-            {description ? (
-              <p className="type-subhead text-pretty text-muted-foreground">{description}</p>
-            ) : null}
+            <div className={cn("flex justify-center", stable && "min-h-[22px]")}>
+              {emphasis ? (
+                <p className="type-subhead-medium text-pretty text-foreground">{emphasis}</p>
+              ) : null}
+            </div>
+            <div className={cn("flex justify-center", stable && "min-h-[44px]")}>
+              {description ? (
+                <p className="type-subhead text-pretty text-muted-foreground">{description}</p>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </div>
@@ -1505,37 +1929,42 @@ export function InlineNotice({
   title,
   children,
   icon,
-  tone = "neutral",
+  tone = "info",
   className,
 }: {
   title: string
   children?: ReactNode
   icon?: ReactNode
-  tone?: "neutral" | "warning" | "danger"
+  tone?: "info" | "neutral" | "warning" | "danger"
   className?: string
 }) {
+  const isInfo = tone === "info" || tone === "neutral"
   return (
     <div
       role={tone === "danger" ? "alert" : "note"}
       className={cn(
-        "flex gap-3 rounded-card border p-4",
-        tone === "neutral" && "border-hairline bg-surface-1",
-        tone === "warning" && "border-warning/20 bg-warning-surface",
-        tone === "danger" && "border-danger/20 bg-danger-surface",
+        "flex gap-3 rounded-card p-4",
+        isInfo && "bg-primary/[0.08] dark:bg-primary/[0.14]",
+        tone === "warning" && "bg-warning-surface",
+        tone === "danger" && "bg-danger-surface",
         className,
       )}
     >
       <span
         className={cn(
-          "mt-1 shrink-0",
-          tone === "warning" ? "text-warning" : tone === "danger" ? "text-danger" : "text-muted-foreground",
+          "mt-0.5 shrink-0",
+          tone === "warning"
+            ? "text-warning"
+            : tone === "danger"
+              ? "text-danger"
+              : "text-primary dark:text-[var(--primary-text)]",
         )}
       >
         {icon ?? <Info className="size-5" aria-hidden="true" />}
       </span>
       <div className="min-w-0">
         <p className="type-body-medium text-foreground">{title}</p>
-        {children ? <div className="type-subtitle mt-1">{children}</div> : null}
+        {children ? <div className="type-subtitle mt-0.5">{children}</div> : null}
       </div>
     </div>
   )
@@ -1570,35 +1999,33 @@ export function EmptyState({
   actionVariant?: "primary" | "secondary"
   className?: string
 }) {
-  const heroAmbientGlow =
+  const iconGlow =
     tone === "error"
-      ? "radial-gradient(220px 140px at 50% 62px, rgba(255, 92, 119, 0.15) 0%, rgba(225, 45, 78, 0.07) 45%, transparent 100%)"
+      ? "radial-gradient(closest-side, color-mix(in srgb, var(--danger) 14%, transparent) 0%, color-mix(in srgb, var(--danger) 4%, transparent) 60%, transparent 100%)"
       : tone === "pending"
-        ? "radial-gradient(220px 140px at 50% 62px, rgba(255, 170, 51, 0.16) 0%, rgba(204, 109, 0, 0.07) 45%, transparent 100%)"
-        : "radial-gradient(220px 140px at 50% 62px, color-mix(in srgb, var(--primary) 16%, transparent) 0%, color-mix(in srgb, var(--primary) 6%, transparent) 48%, transparent 100%)"
+        ? "radial-gradient(closest-side, color-mix(in srgb, var(--warning) 15%, transparent) 0%, color-mix(in srgb, var(--warning) 4%, transparent) 60%, transparent 100%)"
+        : "radial-gradient(closest-side, color-mix(in srgb, var(--primary) 14%, transparent) 0%, color-mix(in srgb, var(--primary) 4%, transparent) 60%, transparent 100%)"
 
   return (
     <div
       className={cn(
-        "relative grid place-items-center overflow-hidden rounded-card bg-surface-2 px-6 py-8 text-center ring-1 ring-hairline",
+        "relative grid place-items-center px-5 py-6 text-center",
+        !bareIcon && "overflow-hidden rounded-card bg-surface-2",
         className,
       )}
     >
       {bareIcon ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{ background: heroAmbientGlow }}
-        />
-      ) : null}
-      {bareIcon ? (
         <span className="relative z-[1] mb-3 flex items-center justify-center" aria-hidden="true">
-          {icon}
+          <span
+            className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full blur-md"
+            style={{ background: iconGlow }}
+          />
+          <span className="relative flex items-center justify-center">{icon}</span>
         </span>
       ) : (
         <span
           className={cn(
-            "mb-4 flex size-12 items-center justify-center rounded-full ring-1 [&_svg]:size-6",
+            "mb-3 flex size-11 items-center justify-center rounded-full ring-1 [&_svg]:size-5",
             tone === "error"
               ? "bg-danger-surface text-danger ring-danger/20"
               : tone === "pending"
@@ -1610,13 +2037,14 @@ export function EmptyState({
         </span>
       )}
       <p className="type-title relative z-[1]">{title}</p>
-      <p className="type-subtitle relative z-[1] mt-1.5 max-w-[30ch] text-pretty">{description}</p>
+      <p className="type-subtitle relative z-[1] mt-1 max-w-[30ch] text-pretty">{description}</p>
       {detail ? <p className="type-caption relative z-[1] mt-1 text-text-tertiary">{detail}</p> : null}
       {action && onAction ? (
         <ActionButton
           variant={actionVariant}
           size="md"
-          className="relative z-[1] mt-6"
+          fullWidth={false}
+          className="relative z-[1] mt-5 px-6"
           onClick={onAction}
         >
           {action}
@@ -1631,14 +2059,17 @@ export function EmptyState({
  */
 export function SecureTransactionNote({
   methodName,
+  label,
   className,
 }: {
   methodName?: string
+  /** Factual override for methods with a specific approval step (e.g. BLIK). */
+  label?: string
   className?: string
 }) {
-  const label = methodName
+  const resolvedLabel = label ?? (methodName
     ? `Encrypted & secure ${methodName} transaction`
-    : "Encrypted & secure transaction"
+    : "Encrypted & secure transaction")
   return (
     <p
       className={cn(
@@ -1647,7 +2078,7 @@ export function SecureTransactionNote({
       )}
     >
       <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
+      <span>{resolvedLabel}</span>
     </p>
   )
 }
@@ -1676,13 +2107,15 @@ export function HeaderBalanceSubtitle({
     <button
       type="button"
       onClick={onToggleVisible}
-      aria-label={visible ? "Hide balance" : "Show balance"}
+      aria-label={visible ? `${label}: ${value}. Hide balance` : `${label} hidden. Show balance`}
+      aria-pressed={!visible}
       className={cn(
-        "rounded px-1.5 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "relative inline-flex h-4 items-center gap-1 rounded px-1.5 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-['']",
         className,
       )}
     >
-      {text}
+      <span>{text}</span>
+      {visible ? <Eye className="size-3 shrink-0 opacity-60" aria-hidden="true" /> : <EyeOff className="size-3 shrink-0 opacity-60" aria-hidden="true" />}
     </button>
   )
 }
@@ -1690,13 +2123,41 @@ export function HeaderBalanceSubtitle({
 /**
  * Compact sticky compliance footer bar for cashier home screens.
  */
+export function RewardPill({
+  label,
+  className,
+}: {
+  label: string
+  className?: string
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full bg-white/85 py-0.5 pl-2 pr-0.5 text-[11px] font-[var(--weight-semibold)] leading-4 text-foreground shadow-[var(--shadow-soft)] backdrop-blur-xs tabular-nums dark:bg-white/12 dark:shadow-none",
+        className,
+      )}
+    >
+      <span>{label}</span>
+      <span
+        aria-hidden="true"
+        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-success-solid text-white"
+      >
+        <Gift className="size-2.5 stroke-[2.25]" />
+      </span>
+    </span>
+  )
+}
+
 export function CashierComplianceFooter({
   plLicensed = true,
   onResponsiblePlay,
+  surface = "canvas",
   className,
 }: {
   plLicensed?: boolean
   onResponsiblePlay?: () => void
+  /** Surface background the footer sits on ("sheet" matches the Home Hub sheet). */
+  surface?: "canvas" | "sheet"
   className?: string
 }) {
   void plLicensed
@@ -1704,16 +2165,13 @@ export function CashierComplianceFooter({
     <footer
       aria-label="Regulatory and responsible play information"
       className={cn(
-        "type-caption relative flex shrink-0 items-center justify-between gap-3 bg-background px-5 py-3.5",
+        "type-caption relative z-10 flex shrink-0 items-center justify-between gap-3 px-5 py-3",
+        surface === "sheet" ? "bg-surface-1" : "bg-background",
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-background via-background/75 to-transparent"
-      />
       <span className="inline-flex items-center gap-2.5">
-        <span className="inline-flex h-6 items-center justify-center rounded-badge border border-hairline bg-surface-1 px-1.5 text-[11px] font-semibold leading-none text-foreground dark:bg-surface-2">
+        <span className="inline-flex h-6 items-center justify-center rounded-badge bg-surface-2 px-1.5 text-[11px] font-semibold leading-none text-muted-foreground dark:bg-surface-3/80">
           18+
         </span>
         {onResponsiblePlay ? (

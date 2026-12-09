@@ -1,17 +1,13 @@
 import { cn } from "@/lib/utils"
 
-export function StatusBadge({ status, quiet = false }: { status: "pending" | "success" | "failed" | "canceled" | "expired" | "unknown" | "detected" | "confirming" | "credit_pending" | "credited"; quiet?: boolean }) {
+export function StatusBadge({ status, quiet = false }: { status: "pending" | "success" | "failed" | "canceled" | "expired" | "unknown"; quiet?: boolean }) {
   const content = {
-    pending: { label: "Pending", dot: "bg-warning", pill: "bg-warning-surface text-warning" },
-    success: { label: "Completed", dot: "bg-success", pill: "bg-success-surface text-success" },
-    failed: { label: "Failed", dot: "bg-danger", pill: "bg-danger-surface text-danger" },
-    canceled: { label: "Canceled", dot: "bg-muted-foreground", pill: "bg-surface-3 text-muted-foreground" },
-    detected: { label: "Detected", dot: "bg-warning", pill: "bg-warning-surface text-warning" },
-    confirming: { label: "Confirming", dot: "bg-warning", pill: "bg-warning-surface text-warning" },
-    credit_pending: { label: "Credit pending", dot: "bg-warning", pill: "bg-warning-surface text-warning" },
-    credited: { label: "Completed", dot: "bg-success", pill: "bg-success-surface text-success" },
-    expired: { label: "Expired", dot: "bg-muted-foreground", pill: "bg-surface-3 text-muted-foreground" },
-    unknown: { label: "Checking", dot: "bg-warning", pill: "bg-warning-surface text-warning" },
+    pending: { label: "Pending", dot: "bg-warning-solid", pill: "bg-warning-surface text-warning" },
+    success: { label: "Completed", dot: "bg-success-solid", pill: "bg-success-surface text-success" },
+    failed: { label: "Failed", dot: "bg-danger-solid", pill: "bg-danger-surface text-danger" },
+    canceled: { label: "Canceled", dot: "bg-neutral-solid", pill: "bg-surface-3 text-muted-foreground" },
+    expired: { label: "Expired", dot: "bg-neutral-solid", pill: "bg-surface-3 text-muted-foreground" },
+    unknown: { label: "Checking", dot: "bg-warning-solid", pill: "bg-warning-surface text-warning" },
   }[status]
 
   if (quiet) {

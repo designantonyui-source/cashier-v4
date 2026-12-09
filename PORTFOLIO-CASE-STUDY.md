@@ -11,12 +11,12 @@
 - **Title:** Multi-Rail Payments Cashier
 - **Subtitle:** End-to-end deposit, closed-loop withdrawal, and KYC system — designed and engineered as a 46-state React application and tokenized design system.
 - **Role:** Product Designer & Design Engineer (End-to-End UX, Design System, Frontend Implementation)
-- **Domain:** Fintech / Regulated Payments (Poland · PLN + Crypto)
+- **Domain:** Fintech / Polish Regulated Fiat Payments (MF-licensed · PLN)
 - **Stack:** React 19, TypeScript, Tailwind CSS v4, Base UI / shadcn, Storybook + `@storybook/addon-a11y`, Vite, Vercel
 - **Key Proof Points (4-item stat strip):**
   - `46` Interactive edge-case scenarios
   - `4 × 2` White-label brands × Dark/Light modes (8 complete skins, 0 component forks)
-  - `10+` Local & global payment rails (BLIK, Apple Pay, Google Pay, P24, Crypto)
+  - `6+` Polish regulated fiat rails (BLIK, Apple Pay, Google Pay, P24, Cards, Express/Standard Elixir)
   - `100%` Real React code + Storybook a11y documentation
 
 ### Primary Hero CTAs
@@ -35,7 +35,7 @@
   3. Right: `withdrawal-in-progress-both` (Closed-loop Withdrawal + pending bar)
 - **Copy:**
   > **Designing and engineering a regulated payments cashier where every edge case is real code.**  
-  > Checkout and cashier flows are where trust is won or lost. Instead of handing off static happy-path frames, I designed and built a complete 46-state payments system—covering local Polish rails (BLIK, Przelewy24), native wallets (Apple Pay / Google Pay), closed-loop AML withdrawals, crypto payouts, and KYC verification.
+  > Checkout and cashier flows are where trust is won or lost. Instead of handing off static happy-path frames, I designed and built a complete 46-state Polish regulated fiat payments system—covering BLIK, Przelewy24, native wallets (Apple Pay / Google Pay), Cards, Express & Standard Elixir closed-loop withdrawals, and PL IBAN KYC verification.
 
 ---
 
@@ -47,6 +47,7 @@
   ```
 - **Recommended `<iframe>` Container:**
   - Desktop: `width: 100%; max-width: 560px; height: 840px; border: 0; border-radius: 24px;`
+  - **Required attribute:** `allow="clipboard-read; clipboard-write"` — without it the embedded demo's *Copy reference* and *Paste BLIK code* actions are blocked by the browser's Permissions Policy and silently fail.
   - Mobile (`< 640px`): Replace iframe with a high-DPI screenshot + **"Open Interactive Cashier ↗"** button so vertical page scrolling stays smooth.
 - **Caption:**
   > *Real React 19 + TypeScript component running live. Switch between Featured flows, toggle iOS/Android wallet availability, or flip Dark and Light themes.*
@@ -85,10 +86,10 @@ Pull directly from the system architecture:
 
 ---
 
-### Section 6 — Closed-Loop Withdrawals & Crypto Parity (Side-by-Side Comparison)
+### Section 6 — Closed-Loop Withdrawals & PL IBAN Payouts (Side-by-Side Comparison)
 - **Heading:** Balancing AML rules with effortless payouts
 - **Copy:**
-  > Regulated cashiers must enforce closed-loop payouts (returning funds via previously verified deposit rails) while supporting modern crypto transfers. The architecture presents Cash and Crypto as peer choices, keeps fees and totals explicit on a receipt-style review screen, and handles zero-balance and active-bonus edge cases gracefully.
+  > Polish MF-regulated cashiers enforce closed-loop payouts to verified personal PL IBAN bank accounts (Express Elixir & Standard Elixir). The architecture keeps fees and totals explicit on a receipt-style review screen, distinguishes cancelable in-review payouts from locked processing payouts, and handles zero-balance and active-bonus edge cases gracefully.
 - **Visual (Side-by-side comparison):**
   - Left: `withdrawal-home` (Region & deposit-history-aware fiat methods)
   - Right: `history-detail-withdrawal` (Receipt-style breakdown with fee, ETA, and reference ID)
@@ -99,8 +100,8 @@ Pull directly from the system architecture:
 - **Heading:** One codebase, four radically different brands
 - **Copy:**
   > Payment widgets in B2B fintech must adapt to partner brands without forking components. Using a single `data-brand` CSS custom-property layer ([`src/styles/cashier-brands.css`](src/styles/cashier-brands.css)), the exact same 46-state React codebase adapts across **4 distinct partner archetypes** in both Dark and Light modes:
-  > - **NovaBet** — Electric violet, `Switzer`, soft modern `24px / 16px / 12px` radii.
-  > - **NordBank** — Institutional cobalt, `Plus Jakarta Sans`, sharp Swiss `12px / 8px / 6px` geometry.
+  > - **NovaBet** — Electric blue, `Inter`, soft modern `24px / 16px / 12px` radii.
+  > - **NordBank** — Institutional cobalt, `IBM Plex Sans`, sharp Swiss `12px / 8px / 6px` geometry.
   > - **VoltPlay** — High-energy acid lime with automatic **WCAG AA dark button ink**, `Space Grotesk`, pill-forward geometry.
   > - **Aurelia** — Warm obsidian & champagne gold, `Instrument Serif` display figures, refined `20px / 12px / 10px` geometry.
 - **Visual (4-Phone Brand Matrix at `375px`):**
@@ -125,7 +126,7 @@ Pull directly from the system architecture:
 ### Section 8 — Production Readiness & Reflection
 - **Heading:** Built for real PSP integration
 - **Copy:**
-  > All balances, fees, limits, and illustrative crypto QR/addresses are cleanly isolated in typed fixtures so every surface is ready to swap to live PSP quotes, webhooks, and provider-hosted credentials without rewriting UI components.
+  > All balances, fees, and limits are cleanly isolated in typed fixtures so every surface is ready to swap to live PSP quotes, webhooks, and provider-hosted credentials without rewriting UI components.
 
 ---
 

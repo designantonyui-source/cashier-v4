@@ -17,7 +17,7 @@ const welcomeOffer: BonusOffer = {
 }
 
 const meta: Meta<typeof WelcomeBonusOffer> = {
-  title: "Components/Bonus Offer",
+  title: "Organisms/Bonus Offer",
   component: WelcomeBonusOffer,
   parameters: {
     docs: {
@@ -56,6 +56,16 @@ export const PlusVariant: Story = {
     offer: welcomeOffer,
     initialOptedIn: true,
     icon: "plus",
+  },
+}
+
+export const CompactDepositStep: Story = {
+  name: "Compact (Deposit Step 2)",
+  args: {
+    offer: welcomeOffer,
+    variant: "compact",
+    initialOptedIn: true,
+    depositAmount: 250,
   },
 }
 

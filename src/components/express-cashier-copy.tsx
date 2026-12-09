@@ -12,7 +12,6 @@ import {
 import {
   Check,
   ChevronRight,
-  CreditCard,
   Eye,
   EyeOff,
   History,
@@ -176,7 +175,7 @@ function getRecentDeposits(platform: "ios" | "android"): RecentDepositItem[] {
       pillLabel: "Code",
       requiresBlikCode: true,
       cardSurfaceClass:
-        "bg-[linear-gradient(135deg,#FDF2FA_0%,#EEF1FF_54%,#EBF9F4_100%)] dark:bg-[linear-gradient(135deg,rgba(139,92,246,0.22)_0%,rgba(56,189,248,0.10)_55%,rgba(236,72,153,0.16)_100%)]",
+        "bg-surface-2",
     },
     {
       id: "recent-visa",
@@ -189,7 +188,7 @@ function getRecentDeposits(platform: "ios" | "android"): RecentDepositItem[] {
       pillLabel: "CVV",
       requiresCvv: true,
       cardSurfaceClass:
-        "bg-[linear-gradient(135deg,#FEF1F3_0%,#FCE7EB_100%)] dark:bg-[linear-gradient(135deg,rgba(244,63,94,0.17)_0%,rgba(251,113,133,0.08)_100%)]",
+        "bg-surface-2",
     },
     {
       id: "recent-wallet",
@@ -201,7 +200,7 @@ function getRecentDeposits(platform: "ios" | "android"): RecentDepositItem[] {
       logoId: walletId,
       pillLabel: "Express",
       cardSurfaceClass:
-        "bg-[linear-gradient(135deg,#FEF9E7_0%,#FDF3D7_100%)] dark:bg-[linear-gradient(135deg,rgba(245,158,11,0.16)_0%,rgba(251,191,36,0.08)_100%)]",
+        "bg-surface-2",
     },
   ]
 }
@@ -225,8 +224,27 @@ function BrandMark({ logoId, size }: { logoId?: string; size: number }) {
     case "paysafecard":
       return <PaymentPaysafecard size={size} />
     default:
-      return <Wallet className="size-4 text-[#18181B]" />
+      return <Wallet className="size-4 text-foreground" />
   }
+}
+
+// Per-logo Tabler plate sizes (plate height; plates are size × 1.667 wide) tuned
+// so every wordmark carries the same optical weight as the main widget's 46×28
+// PaymentChip marks. Keep in sync with MethodMark in App.tsx and the size table
+// in DESIGN-SYSTEM.md. Pill variants scale from this base by a factor.
+const BASE_MARK_SIZE: Record<string, number> = {
+  blik: 30,
+  applepay: 27,
+  googlepay: 25,
+  visa: 28,
+  mastercard: 23,
+  p24: 25,
+  trustly: 27,
+  paysafecard: 26,
+}
+
+function markSizeFor(logoId: string | undefined, factor: number) {
+  return Math.round((BASE_MARK_SIZE[logoId ?? ""] ?? 30) * factor)
 }
 
 function MethodLogoPill({
@@ -238,28 +256,32 @@ function MethodLogoPill({
   dualBank?: boolean
   size?: "sm" | "md" | "lg"
 }) {
-  const markSize = size === "lg" ? 42 : size === "md" ? 28 : 22
+  // md matches the main widget's chip marks 1:1; sm/lg scale proportionally.
+  // The pill boxes clip overflowing plates centred (overflow-hidden), and the
+  // light plates are white, so larger plates blend into the white pill body.
+  const factor = size === "lg" ? 1.17 : size === "md" ? 1 : 0.72
+  const markSize = markSizeFor(logoId, dualBank ? factor * 0.72 : factor)
   const boxClass =
     size === "lg"
       ? "size-[72px] rounded-full p-2.5"
       : size === "md"
-        ? "h-10 w-12 rounded-xl px-1.5 py-1"
-        : "h-7 min-w-10 rounded-lg px-1.5 py-0.5"
+        ? "h-10 w-12 rounded-chip"
+        : "h-7 min-w-10 rounded-chip"
 
   if (dualBank && size !== "lg") {
     return (
       <span className="inline-flex shrink-0 items-center -space-x-1.5" aria-hidden="true">
         <span
           className={cn(
-            "inline-flex items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+            "inline-flex items-center justify-center overflow-hidden rounded-full bg-white border border-hairline dark:border-hairline",
             size === "md" ? "size-9 p-1" : "size-7 p-0.5",
           )}
         >
-          <BrandMark logoId={logoId} size={size === "md" ? 24 : 20} />
+          <BrandMark logoId={logoId} size={markSize} />
         </span>
         <span
           className={cn(
-            "inline-flex items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08)]",
+            "inline-flex items-center justify-center overflow-hidden rounded-full bg-white border border-hairline dark:border-hairline",
             size === "md" ? "size-8 p-1" : "size-7 p-1",
           )}
         >
@@ -272,7 +294,7 @@ function MethodLogoPill({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden bg-white border border-hairline dark:border-hairline",
         boxClass,
       )}
       aria-hidden="true"
@@ -479,9 +501,9 @@ export function ExpressCashierCopy({
     const isDeclined = step === "declined"
 
     const topGlow = isSuccess
-      ? "radial-gradient(85% 42% at 50% 0%, rgba(85, 199, 118, 0.24) 0%, rgba(85, 199, 118, 0) 100%)"
+      ? "radial-gradient(85% 42% at 50% 0%, color-mix(in srgb, var(--success) 24%, transparent) 0%, transparent 100%)"
       : isDeclined
-        ? "radial-gradient(85% 42% at 50% 0%, rgba(255, 92, 119, 0.24) 0%, rgba(255, 92, 119, 0) 100%)"
+        ? "radial-gradient(85% 42% at 50% 0%, color-mix(in srgb, var(--danger) 24%, transparent) 0%, transparent 100%)"
         : "radial-gradient(85% 42% at 50% 0%, color-mix(in srgb, var(--primary) 24%, transparent) 0%, transparent 100%)"
 
     return (
@@ -502,8 +524,8 @@ export function ExpressCashierCopy({
             <span
               className={cn(
                 "absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full border-[2.5px] border-background shadow-sm",
-                isSuccess && "bg-[var(--success)] text-white",
-                isDeclined && "bg-danger text-white",
+                isSuccess && "bg-[var(--success-solid)] text-white",
+                isDeclined && "bg-danger-solid text-white",
                 isProcessing && "bg-surface-2 text-primary ring-1 ring-hairline",
               )}
               aria-hidden="true"
@@ -520,22 +542,22 @@ export function ExpressCashierCopy({
 
           {isProcessing ? (
             <>
-              <p className="text-[34px] font-semibold leading-10 tracking-[-0.03em] tabular-nums text-foreground">
+              <p className="text-[34px] font-semibold leading-10 tracking-[-0.015em] tabular-nums text-foreground">
                 {formatPln(lastAmount)}
               </p>
               <p className="type-subhead mt-2 text-muted-foreground">
-                Authorizing with {lastMethodTitle}…
+                Confirming with {lastMethodTitle}…
               </p>
             </>
           ) : null}
 
           {isSuccess ? (
             <>
-              <p className="text-[36px] font-semibold leading-10 tracking-[-0.03em] tabular-nums text-[#15803D] dark:text-[#6EE798]">
+              <p className="text-[34px] font-semibold leading-10 tracking-[-0.015em] tabular-nums text-success">
                 +{formatPln(lastAmount)}
               </p>
               <p className="type-subhead mt-2 text-muted-foreground">
-                Credited via {lastMethodTitle}
+                Added to balance via {lastMethodTitle}
                 {lastBonus > 0 ? ` · +${formatPln(lastBonus)} bonus` : ""}
               </p>
 
@@ -554,14 +576,14 @@ export function ExpressCashierCopy({
               </button>
 
               {showReceiptDetails ? (
-                <div className="mt-3 w-full max-w-[300px] space-y-1.5 rounded-card bg-surface-2/90 p-3 text-left text-[12.5px] ring-1 ring-hairline">
+                <div className="mt-3 w-full max-w-[300px] space-y-1.5 rounded-card bg-surface-2/90 p-3 text-left text-[13px] ring-1 ring-hairline">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Method</span>
                     <span className="font-medium text-foreground">{lastMethodTitle}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Fee</span>
-                    <span className="font-medium text-[var(--fee-free)]">Free</span>
+                    <span className="font-medium text-[var(--fee-free)]">No fee</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">New balance</span>
@@ -576,11 +598,11 @@ export function ExpressCashierCopy({
 
           {isDeclined ? (
             <>
-              <h2 className="text-[22px] font-semibold leading-7 tracking-[-0.02em] text-foreground">
-                Deposit couldn’t be completed
+              <h2 className="type-headline text-foreground">
+                Deposit declined
               </h2>
-              <p className="type-subhead mt-2 max-w-[270px] text-muted-foreground">
-                {lastMethodTitle} declined {formatPln(lastAmount)}. Try again or switch payment rail.
+              <p className="type-subhead mt-2 max-w-[280px] text-muted-foreground">
+                {lastMethodTitle} couldn’t approve {formatPln(lastAmount)}. You weren’t charged — try again or use another method.
               </p>
             </>
           ) : null}
@@ -588,10 +610,10 @@ export function ExpressCashierCopy({
 
         <div className="shrink-0 space-y-3 px-4 pb-5 pt-2">
           {isSuccess && lastBonus > 0 ? (
-            <div className="flex items-center gap-3 rounded-card bg-[linear-gradient(135deg,#F3F0FF_0%,#EEF4FF_100%)] p-3.5 ring-1 ring-primary/15 dark:bg-[linear-gradient(135deg,rgba(139,92,246,0.16)_0%,rgba(59,130,246,0.10)_100%)] dark:ring-primary/25">
+            <div className="flex items-center gap-3 rounded-card bg-surface-2 p-4 ring-1 ring-primary/15 dark:ring-primary/25">
               <BonusGiftMark active className="size-11" />
               <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-semibold leading-4 text-foreground">
+                <p className="type-body-medium text-foreground">
                   {formatPln(lastBonus)} {isFirstTime ? "welcome bonus" : "reload bonus"} active
                 </p>
                 <p className="mt-1 text-[12px] leading-4 text-muted-foreground">
@@ -640,6 +662,7 @@ export function ExpressCashierCopy({
       <>
         <CashierHeader
           title={activeMethod.title}
+          titleVisual={activeMethod.logoId === "blik" ? <MethodLogoPill logoId="blik" size="md" /> : undefined}
           subtitle={<HeaderBalanceSubtitle value={formatPln(currentBalance)} label="Balance" />}
           onBack={() => setStep("hub")}
           onClose={() => setStep("hub")}
@@ -755,7 +778,7 @@ export function ExpressCashierCopy({
           {/* Single-row inline bonus toggle with auto-lock below minimum */}
           <section
             className={cn(
-              "flex items-center gap-3 rounded-card border px-3.5 py-3 transition-colors",
+              "flex items-center gap-3 rounded-card border px-4 py-3 transition-colors",
               !bonusLocked && bonusEnabled
                 ? "border-primary/25 bg-accent-soft/60 dark:border-primary/30 dark:bg-primary/12"
                 : "border-hairline bg-surface-2/85",
@@ -764,7 +787,7 @@ export function ExpressCashierCopy({
           >
             <BonusGiftMark active={!bonusLocked && bonusEnabled} className="size-9" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13.5px] font-semibold leading-4 text-foreground">
+              <p className="type-body-medium truncate text-foreground">
                 {!bonusLocked
                   ? `${isFirstTime ? "Welcome 100%" : "Reload 50%"} (+${formatPln(calcBonus(parsedFormAmount))})`
                   : isFirstTime
@@ -783,7 +806,7 @@ export function ExpressCashierCopy({
               <button
                 type="button"
                 onClick={() => setFormAmount(String(bonusMin))}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-3 px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground hover:text-foreground"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-3 px-2.5 py-1 text-[12px] font-medium text-muted-foreground hover:text-foreground"
               >
                 <Lock className="size-3" aria-hidden="true" />
                 <span>{bonusMin} PLN</span>
@@ -802,7 +825,7 @@ export function ExpressCashierCopy({
         <div className="shrink-0 border-t border-hairline bg-background/95 px-4 pb-3 pt-3 backdrop-blur-md">
           {activeMethod.rail === "wallet" ? (
             <ExpressPayButton
-              brand={platform === "android" ? "google" : "apple"}
+              provider={platform === "android" ? "googlepay" : "applepay"}
               disabled={!formValidAmount}
               onClick={handleCommitMethodForm}
             />
@@ -810,12 +833,12 @@ export function ExpressCashierCopy({
             <ActionButton
               disabled={!formValidAmount}
               onClick={handleCommitMethodForm}
-              className="h-[56px] flex-col gap-0.5 py-2"
+              className="flex-col gap-0.5 py-2"
             >
               <span className="text-[15px] font-semibold leading-5 tabular-nums">
                 Deposit {formatPln(formValidAmount ? parsedFormAmount : 0)}
               </span>
-              <span className="text-[11.5px] font-normal leading-3.5 opacity-85">
+              <span className="text-[12px] font-normal leading-4 opacity-85">
                 {formBonus > 0
                   ? `+${formatPln(formBonus)} bonus · Instant via ${activeMethod.title}`
                   : `No fee · Instant via ${activeMethod.title}`}
@@ -854,7 +877,7 @@ export function ExpressCashierCopy({
                 <button
                   type="button"
                   onClick={() => setBalanceVisible((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <span>Balance</span>
                   {balanceVisible ? (
@@ -867,8 +890,8 @@ export function ExpressCashierCopy({
                   {balanceVisible ? (
                     <MoneyText value={formatPln(currentBalance)} size="hero" />
                   ) : (
-                    <span className="text-[32px] font-semibold tracking-tight text-foreground">
-                      ••••••
+                    <span className="type-money-lg tracking-[0.06em] text-money-secondary" aria-label="Balance hidden">
+                      ••••
                     </span>
                   )}
                 </div>
@@ -877,7 +900,7 @@ export function ExpressCashierCopy({
                 <div
                   role="tablist"
                   aria-label="Cashier mode"
-                  className="mt-4 inline-grid w-[240px] grid-cols-2 rounded-full bg-surface-2 p-1 ring-1 ring-hairline"
+                  className="mt-4 inline-grid h-11 w-[240px] grid-cols-2 rounded-[var(--radius-button,999px)] bg-well p-1"
                 >
                   {(["deposit", "withdraw"] as const).map((tab) => {
                     const active = mode === tab
@@ -889,10 +912,10 @@ export function ExpressCashierCopy({
                         aria-selected={active}
                         onClick={() => setMode(tab)}
                         className={cn(
-                          "h-9 rounded-full text-[13.5px] font-semibold capitalize transition-colors",
+                          "h-full min-w-0 truncate rounded-[calc(var(--radius-button,999px)-2px)] bg-transparent px-4 text-[13px] leading-5 capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           active
-                            ? "bg-primary text-primary-foreground shadow-xs"
-                            : "text-muted-foreground hover:text-foreground",
+                            ? "bg-[var(--button-bg-primary)] font-semibold text-[var(--button-text-primary)]"
+                            : "font-medium text-muted-foreground hover:text-foreground",
                         )}
                       >
                         {tab}
@@ -904,12 +927,12 @@ export function ExpressCashierCopy({
 
               {mode === "withdraw" ? (
                 <section className="rounded-card border border-hairline bg-surface-2/80 p-5 text-center">
-                  <p className="text-[14px] font-semibold text-foreground">
+                  <p className="type-body-medium text-foreground">
                     {currentBalance > 0
                       ? `Available to withdraw: ${formatPln(currentBalance)}`
                       : "Nothing to withdraw yet"}
                   </p>
-                  <p className="mt-1 text-[12.5px] text-muted-foreground">
+                  <p className="mt-1 text-[13px] text-muted-foreground">
                     {currentBalance > 0
                       ? "Withdrawals settle to your verified Polish bank account."
                       : "Make your first deposit to unlock bank payouts."}
@@ -930,7 +953,7 @@ export function ExpressCashierCopy({
                   <section
                     aria-label="Deposit bonus"
                     className={cn(
-                      "flex items-center gap-3 rounded-card px-3.5 py-3 transition-colors",
+                      "flex items-center gap-3 rounded-card px-4 py-3 transition-colors",
                       bonusEnabled
                         ? "bg-accent-soft/60 dark:bg-primary/14"
                         : "bg-surface-2",
@@ -938,7 +961,7 @@ export function ExpressCashierCopy({
                   >
                     <BonusGiftMark active={bonusEnabled} className="size-9" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13.5px] font-semibold leading-4 text-foreground">
+                      <p className="type-body-medium truncate text-foreground">
                         {isFirstTime
                           ? "100% welcome bonus · up to 500 zł"
                           : "Weekend reload · 50% up to 50 zł"}
@@ -960,7 +983,7 @@ export function ExpressCashierCopy({
                   {recentDeposits.length > 0 ? (
                     <section aria-label="Recent deposits" className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-foreground">
+                        <h2 className="type-section-label">
                           Recent deposits
                         </h2>
                         <span className="text-[12px] text-muted-foreground">
@@ -979,7 +1002,7 @@ export function ExpressCashierCopy({
                                 aria-expanded={selected}
                                 onClick={() => selectRecentTile(item)}
                                 className={cn(
-                                  "flex h-[96px] w-[144px] shrink-0 flex-col justify-between rounded-[16px] p-3 text-left transition-[transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]",
+                                  "flex h-[96px] w-[144px] shrink-0 flex-col justify-between rounded-card p-3 text-left transition-[transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
                                   item.cardSurfaceClass,
                                   selected &&
                                     "ring-2 ring-foreground/85 ring-offset-2 ring-offset-background dark:ring-primary",
@@ -987,16 +1010,16 @@ export function ExpressCashierCopy({
                               >
                                 <div className="flex items-start justify-between gap-1.5">
                                   <MethodLogoPill logoId={item.logoId} size="sm" />
-                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-black/[0.06] px-1.5 py-0.5 text-[10.5px] font-semibold leading-3.5 text-foreground/80 dark:bg-white/[0.12] dark:text-foreground/85">
+                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-black/[0.06] px-1.5 py-0.5 text-[11px] font-semibold leading-3.5 text-foreground/80 dark:bg-white/[0.12] dark:text-foreground/85">
                                     {item.pillLabel}
                                   </span>
                                 </div>
 
                                 <div className="min-w-0">
-                                  <p className="truncate text-[13.5px] font-semibold leading-4 tracking-[-0.01em] text-foreground">
+                                  <p className="type-body-medium truncate text-foreground">
                                     {item.title}
                                   </p>
-                                  <p className="mt-0.5 truncate text-[11.5px] leading-3.5 tabular-nums text-muted-foreground">
+                                  <p className="mt-0.5 truncate text-[12px] leading-4 tabular-nums text-muted-foreground">
                                     {item.subtitle}
                                   </p>
                                 </div>
@@ -1012,15 +1035,15 @@ export function ExpressCashierCopy({
 
                       {/* Inline repeat confirmation panel with real gateway security input (CVV / BLIK code) */}
                       {expandedRecent ? (
-                        <div className="space-y-3 rounded-[18px] bg-surface-2 p-3.5">
+                        <div className="space-y-3 rounded-card bg-surface-2 p-4">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <MethodLogoPill logoId={expandedRecent.logoId} size="sm" />
                               <div className="min-w-0">
-                                <p className="truncate text-[13.5px] font-semibold leading-4 text-foreground">
+                                <p className="type-body-medium truncate text-foreground">
                                   Repeat via {expandedRecent.title}
                                 </p>
-                                <p className="text-[11.5px] text-muted-foreground">
+                                <p className="text-[12px] text-muted-foreground">
                                   {expandedRecent.requiresCvv
                                     ? "Enter 3-digit CVV to confirm saved card"
                                     : expandedRecent.requiresBlikCode
@@ -1064,7 +1087,7 @@ export function ExpressCashierCopy({
                                   onChange={(e) =>
                                     setRepeatCvv(onlyDigits(e.target.value).slice(0, 3))
                                   }
-                                  inputClassName="h-[60px] pr-12 pt-5 text-[20px] font-semibold tracking-[0.18em]"
+                                  inputClassName="h-14 pr-12 pt-5 text-[20px] font-semibold tracking-[0.18em]"
                                 />
                                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
                                   <CvcHintMark />
@@ -1084,7 +1107,7 @@ export function ExpressCashierCopy({
                                 onChange={(e) =>
                                   setRepeatBlikCode(onlyDigits(e.target.value).slice(0, 6))
                                 }
-                                inputClassName="h-[60px] pt-5 font-mono text-[20px] font-semibold tracking-[0.2em]"
+                                inputClassName="h-14 pt-5 font-mono text-[20px] font-semibold tracking-[0.2em]"
                               />
                             ) : null}
                           </div>
@@ -1104,7 +1127,7 @@ export function ExpressCashierCopy({
 
                           {expandedRecent.rail === "wallet" ? (
                             <ExpressPayButton
-                              brand={platform === "android" ? "google" : "apple"}
+                              provider={platform === "android" ? "googlepay" : "applepay"}
                               disabled={!repeatValidAmount}
                               onClick={handleCommitRepeat}
                             />
@@ -1112,12 +1135,12 @@ export function ExpressCashierCopy({
                             <ActionButton
                               disabled={!repeatValidAmount}
                               onClick={handleCommitRepeat}
-                              className="h-[54px] flex-col gap-0.5 py-2"
+                              className="flex-col gap-0.5 py-2"
                             >
-                              <span className="text-[14.5px] font-semibold leading-5 tabular-nums">
+                              <span className="text-[15px] font-semibold leading-5 tabular-nums">
                                 Deposit {formatPln(repeatValidAmount ? parsedRepeatAmount : 0)}
                               </span>
-                              <span className="text-[11.5px] font-normal leading-3.5 opacity-85">
+                              <span className="text-[12px] font-normal leading-4 opacity-85">
                                 {repeatBonus > 0
                                   ? `+${formatPln(repeatBonus)} reload bonus · 0% fee`
                                   : `No fee · ${expandedRecent.title}`}
@@ -1132,13 +1155,13 @@ export function ExpressCashierCopy({
                   {/* Payment methods list — Yandex grouped floating pill-row aesthetic */}
                   <section aria-label="Payment methods" className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-foreground">
+                      <h2 className="type-section-label">
                         {isFirstTime ? "Choose payment method" : "All payment methods"}
                       </h2>
                       <button
                         type="button"
                         onClick={() => setSheetOpen(true)}
-                        className="inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        className="inline-flex items-center gap-0.5 rounded-full px-1 py-0.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                       >
                         <span>All {methods.length}</span>
                         <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -1151,7 +1174,7 @@ export function ExpressCashierCopy({
                           key={method.id}
                           type="button"
                           onClick={() => openMethodForm(method)}
-                          className="group flex w-full items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+                          className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
                         >
                           <MethodLogoPill
                             logoId={method.logoId}
@@ -1159,7 +1182,7 @@ export function ExpressCashierCopy({
                             size="md"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[14px] font-semibold leading-5 text-foreground">
+                            <p className="truncate type-body-medium text-foreground">
                               {method.title}
                             </p>
                             <p className="truncate text-[12px] leading-4 text-muted-foreground">
@@ -1167,7 +1190,7 @@ export function ExpressCashierCopy({
                             </p>
                           </div>
                           {bonusEnabled ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary dark:bg-primary/20 dark:text-purple-200">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary dark:bg-primary/20 dark:text-[var(--primary-text)]">
                               <Sparkles className="size-2.5" aria-hidden="true" />
                               <span>+{bonusPercent}%</span>
                             </span>
@@ -1188,9 +1211,7 @@ export function ExpressCashierCopy({
               )}
             </div>
 
-            <div className="shrink-0 border-t border-hairline px-4 py-2.5">
-              <CashierComplianceFooter />
-            </div>
+            <CashierComplianceFooter />
           </>
         )}
 
@@ -1202,7 +1223,7 @@ export function ExpressCashierCopy({
         >
           <div className="space-y-4">
             <div className="space-y-2">
-              <p className="px-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              <p className="type-section-label px-1">
                 Popular in Poland
               </p>
               <div className="space-y-2">
@@ -1211,7 +1232,7 @@ export function ExpressCashierCopy({
                     key={method.id}
                     type="button"
                     onClick={() => openMethodForm(method)}
-                    className="flex w-full items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3 text-left transition-colors hover:bg-surface-3/85"
+                    className="flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-colors hover:bg-surface-3/85"
                   >
                     <MethodLogoPill
                       logoId={method.logoId}
@@ -1219,7 +1240,7 @@ export function ExpressCashierCopy({
                       size="md"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-semibold leading-5 text-foreground">
+                      <p className="truncate type-body-medium text-foreground">
                         {method.title}
                       </p>
                       <p className="truncate text-[12px] leading-4 text-muted-foreground">
@@ -1233,7 +1254,7 @@ export function ExpressCashierCopy({
             </div>
 
             <div className="space-y-2">
-              <p className="px-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              <p className="type-section-label px-1">
                 Other methods
               </p>
               <div className="space-y-2">
@@ -1242,11 +1263,11 @@ export function ExpressCashierCopy({
                     key={method.id}
                     type="button"
                     onClick={() => openMethodForm(method)}
-                    className="flex w-full items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3 text-left transition-colors hover:bg-surface-3/85"
+                    className="flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-colors hover:bg-surface-3/85"
                   >
                     <MethodLogoPill logoId={method.logoId} size="md" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-semibold leading-5 text-foreground">
+                      <p className="truncate type-body-medium text-foreground">
                         {method.title}
                       </p>
                       <p className="truncate text-[12px] leading-4 text-muted-foreground">

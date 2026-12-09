@@ -7,8 +7,8 @@
  * Polish market writes it after the number, English before it: `1 234,50 zł`
  * would be the symbol form, `$1,234.50` in English).
  * Receipts and summaries always use the code in the locale's position too
- * (`50,00 PLN`), so a receipt stays unambiguous when it is read next to
- * another currency.
+ * (`250 PLN`, `250,50 PLN`), so a receipt stays unambiguous when it is read
+ * next to another currency. Whole amounts never pad `,00`.
  *
  * The number of decimals comes from the currency exponent, never from a
  * hardcoded `2`. Amounts are handled as numbers here; callers that need exact
@@ -130,18 +130,23 @@ export function formatNumber(value: number, locale = "pl-PL") {
   }).format(value)
 }
 
-/** Receipt money: the currency code, so a receipt never reads ambiguously. */
+/** Receipt money: the currency code, so a receipt never reads ambiguously.
+ * Whole amounts drop the `,00` (`250 PLN`, not `250,00 PLN`); decimals appear
+ * only when the value actually has them (`250,50 PLN`). One rule, shared with
+ * entry surfaces, so the widget never mixes the two forms. */
 export function formatReceipt(value: number, currency = "USD", locale = "en-US") {
   const exponent = currencyExponent(currency)
+  const rounded = roundToExponent(value, exponent)
+  const whole = Number.isInteger(rounded)
 
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     currencyDisplay: "code",
     useGrouping: "always",
-    minimumFractionDigits: exponent,
+    minimumFractionDigits: whole ? 0 : exponent,
     maximumFractionDigits: exponent,
-  }).format(value)
+  }).format(rounded)
 }
 
 function wholeFormatter(currency: string, locale: string) {

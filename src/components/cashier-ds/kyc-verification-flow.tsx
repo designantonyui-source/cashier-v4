@@ -3,7 +3,6 @@ import {
   Camera,
   Check,
   ChevronRight,
-  CircleCheck,
   Clock,
   FileText,
   IdCard,
@@ -13,9 +12,10 @@ import {
   Upload,
   User,
 } from "lucide-react"
-import { useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { POLISH_BANKS, toBankPickerOptions } from "@/lib/bank-options"
+import { isValidIban } from "@/lib/iban"
 import { cn } from "@/lib/utils"
 import { FloatingInput } from "@/components/ui/floating-input"
 
@@ -23,6 +23,7 @@ import {
   ActionButton,
   CashierHeader,
   SheetPickerField,
+  StatusBadge,
   SummaryList,
   SummaryRow,
 } from "./primitives"
@@ -54,7 +55,7 @@ const DOC_OPTIONS = [
       <img
         src="/kyc-icons/polish-id-card.png"
         alt=""
-        className="h-[27px] w-10 rounded-[4px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.16)]"
+        className="h-[27px] w-10 rounded-badge object-contain"
       />
     ),
   },
@@ -66,7 +67,7 @@ const DOC_OPTIONS = [
       <img
         src="/kyc-icons/mobywatel.png"
         alt=""
-        className="size-8 rounded-[8px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
+        className="size-8 rounded-chip object-contain"
       />
     ),
   },
@@ -78,7 +79,7 @@ const DOC_OPTIONS = [
       <img
         src="/kyc-icons/polish-residence-card.png"
         alt=""
-        className="h-[27px] w-10 rounded-[4px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.16)]"
+        className="h-[27px] w-10 rounded-badge object-contain"
       />
     ),
   },
@@ -90,7 +91,7 @@ const DOC_OPTIONS = [
       <img
         src="/kyc-icons/polish-passport.png"
         alt=""
-        className="h-9 w-7 rounded-[3px] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
+        className="h-9 w-7 rounded-badge object-contain"
       />
     ),
   },
@@ -112,10 +113,6 @@ function formatPlIbanInput(value: string) {
   return withPrefix.slice(0, 28)
 }
 
-function isValidPlIban(value: string) {
-  return /^PL\d{26}$/.test(value.replace(/\s+/g, "").toUpperCase())
-}
-
 function maskPesel(value: string) {
   const digits = onlyDigits(value)
   if (digits.length < 4) return digits
@@ -132,10 +129,10 @@ function StepIconCircle({ done, Icon }: { done: boolean; Icon: typeof User }) {
   return (
     <span
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-full ring-1",
+        "flex size-10 shrink-0 items-center justify-center rounded-full",
         done
-          ? "bg-success-surface text-success ring-success/20"
-          : "bg-surface-3 text-foreground ring-hairline",
+          ? "bg-success-solid text-white"
+          : "bg-surface-3 text-foreground",
       )}
       aria-hidden="true"
     >
@@ -166,26 +163,26 @@ function DocumentUploadSlot({
   return (
     <div
       className={cn(
-        "grid gap-3 rounded-card p-4 ring-1 transition-colors",
-        fileName ? "bg-surface-2 ring-success/30" : "bg-surface-2 ring-hairline",
+        "grid gap-3 rounded-card p-4 transition-colors",
+        fileName ? "bg-surface-2 ring-1 ring-success/30" : "bg-surface-2",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-full ring-1",
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
               fileName
-                ? "bg-success-surface text-success ring-success/20"
-                : "bg-surface-3 text-muted-foreground ring-hairline",
+                ? "bg-success-surface text-success"
+                : "bg-surface-3 text-muted-foreground",
             )}
             aria-hidden="true"
           >
             {fileName ? <Check className="size-5" strokeWidth={2.5} /> : <Icon className="size-5" />}
           </span>
           <div className="min-w-0">
-            <p className="text-[15px] font-medium leading-5 text-foreground">{label}</p>
-            <p className="mt-0.5 truncate text-[12px] leading-4 text-muted-foreground">
+            <p className="type-body-medium text-foreground">{label}</p>
+            <p className="type-caption mt-0.5 truncate">
               {fileName ? `${fileName} · Ready` : hint}
             </p>
           </div>
@@ -194,7 +191,7 @@ function DocumentUploadSlot({
           <button
             type="button"
             onClick={onClear}
-            className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded px-1.5 py-1 text-[13px] font-medium leading-4 text-primary transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Retake
           </button>
@@ -203,22 +200,22 @@ function DocumentUploadSlot({
 
       {!fileName ? (
         <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
+          <ActionButton
+            variant="support"
+            size="sm"
             onClick={onCapture}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-surface-3 px-3 text-[13px] font-medium text-foreground ring-1 ring-hairline transition-colors hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            leadingIcon={<Camera className="size-4 shrink-0" aria-hidden="true" />}
           >
-            <Camera className="size-4" aria-hidden="true" />
-            <span>Take photo</span>
-          </button>
-          <button
-            type="button"
+            Take photo
+          </ActionButton>
+          <ActionButton
+            variant="support"
+            size="sm"
             onClick={() => inputRef.current?.click()}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-surface-3 px-3 text-[13px] font-medium text-foreground ring-1 ring-hairline transition-colors hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            leadingIcon={<Upload className="size-4 shrink-0" aria-hidden="true" />}
           >
-            <Upload className="size-4" aria-hidden="true" />
-            <span>Upload file</span>
-          </button>
+            Upload file
+          </ActionButton>
           <input
             ref={inputRef}
             type="file"
@@ -259,6 +256,12 @@ export function KycVerificationFlow({
 }) {
   const idPrefix = useId()
   const [step, setStep] = useState<KycStep>(initialStep)
+  // Move focus to the new screen's title on every step change, matching the
+  // deposit status panel: keyboard users are never dropped to the document root.
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true })
+  }, [step])
 
   const [fullName, setFullName] = useState(initialData?.fullName ?? "")
   const [pesel, setPesel] = useState(initialData?.pesel ?? "")
@@ -286,7 +289,7 @@ export function KycVerificationFlow({
   const [iban, setIban] = useState(initialData?.iban ?? "")
   const [bankAttempted, setBankAttempted] = useState(false)
   const [bankDone, setBankDone] = useState(
-    Boolean(initialData?.bankName && isValidPlIban(initialData?.iban ?? "")),
+    Boolean(initialData?.bankName && isValidIban(initialData?.iban ?? "", true)),
   )
 
   const [checkingStatus, setCheckingStatus] = useState(false)
@@ -305,7 +308,7 @@ export function KycVerificationFlow({
       ? Boolean(frontFile)
       : Boolean(frontFile) && (!needsBackPhoto || Boolean(backFile))
 
-  const ibanValid = isValidPlIban(iban)
+  const ibanValid = isValidIban(iban, true)
   const bankValid = Boolean(bankName) && ibanValid
 
   const savePersonal = () => {
@@ -365,21 +368,16 @@ export function KycVerificationFlow({
   if (step === "submitted") {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <CashierHeader title="Identity verification" onBack={onBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6 pt-6">
+        <CashierHeader title="Identity verification" titleRef={headingRef} onBack={onBack} onClose={onClose} />
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6">
           <div className="grid gap-5">
             <div className="flex flex-col items-center text-center">
-              <span
-                className="flex size-12 items-center justify-center rounded-full bg-warning-surface text-warning"
-                aria-hidden="true"
-              >
-                <Clock className="size-6" strokeWidth={2.25} />
-              </span>
+              <StatusBadge tone="warning" icon={Clock} />
               <h2 className="type-title mt-4">
                 Verification in review
               </h2>
               <p className="type-subhead mt-1.5 max-w-[32ch] text-pretty text-muted-foreground">
-                We’re checking your details against Polish regulatory records. Withdrawals unlock as soon as review completes.
+                We’re checking your ID and Polish bank details. Most checks take a few minutes, and withdrawals unlock automatically.
               </p>
             </div>
 
@@ -397,7 +395,7 @@ export function KycVerificationFlow({
             </SummaryList>
           </div>
         </div>
-        <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
+        <div className="relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
           <ActionButton loading={checkingStatus} onClick={refreshVerification}>
             Check status
           </ActionButton>
@@ -409,21 +407,16 @@ export function KycVerificationFlow({
   if (step === "verified") {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <CashierHeader title="Identity verification" onClose={onClose ?? onBack} />
-        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6 pt-6">
+        <CashierHeader title="Identity verification" titleRef={headingRef} onClose={onClose ?? onBack} />
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-6">
           <div className="grid gap-5">
             <div className="flex flex-col items-center text-center">
-              <span
-                className="flex size-12 items-center justify-center rounded-full bg-success-surface text-success"
-                aria-hidden="true"
-              >
-                <CircleCheck className="size-6" strokeWidth={2.25} />
-              </span>
+              <StatusBadge tone="success" />
               <h2 className="type-title mt-4">
                 Identity verified
               </h2>
               <p className="type-subhead mt-1.5 max-w-[32ch] text-pretty text-muted-foreground">
-                Your identity and Polish bank account are confirmed. You can withdraw anytime.
+                Your identity and Polish bank account are confirmed. You’re all set to withdraw.
               </p>
             </div>
 
@@ -434,7 +427,7 @@ export function KycVerificationFlow({
             </SummaryList>
           </div>
         </div>
-        <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
+        <div className="relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
           <ActionButton onClick={onComplete}>Continue to withdraw</ActionButton>
         </div>
       </div>
@@ -444,15 +437,15 @@ export function KycVerificationFlow({
   if (step === "personal") {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <CashierHeader title="Personal details" onBack={headerBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
+        <CashierHeader title="Personal details" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <section className="grid gap-2" aria-label="Personal details">
-            <h2 className="type-section-label px-1">
+            <h2 className="type-section-label">
               Legal name & PESEL
             </h2>
 
-            <div className="overflow-hidden rounded-card border border-[#ECEEF2] bg-white dark:border-hairline dark:bg-surface-1">
-              <div className="border-b border-[#ECEEF2] dark:border-hairline">
+            <div className="overflow-hidden rounded-card border border-hairline bg-surface-1 dark:border-hairline-strong">
+              <div className="border-b border-hairline dark:border-hairline">
                 <FloatingInput
                   id={`${idPrefix}-name`}
                   label="Full legal name"
@@ -462,7 +455,7 @@ export function KycVerificationFlow({
                   error={personalAttempted && !nameValid}
                   aria-invalid={personalAttempted && !nameValid}
                   grouped
-                  inputClassName="h-14 rounded-t-[15px] rounded-b-none"
+                  inputClassName="h-14 rounded-t-[calc(var(--radius-control)-1px)] rounded-b-none"
                 />
               </div>
               <FloatingInput
@@ -475,7 +468,7 @@ export function KycVerificationFlow({
                 error={personalAttempted && !peselValid}
                 aria-invalid={personalAttempted && !peselValid}
                 grouped
-                inputClassName="h-14 rounded-b-[15px] rounded-t-none font-mono tabular-nums"
+                inputClassName="h-14 rounded-b-[calc(var(--radius-control)-1px)] rounded-t-none font-mono tabular-nums"
               />
             </div>
 
@@ -492,7 +485,7 @@ export function KycVerificationFlow({
             )}
           </section>
         </div>
-        <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
+        <div className="relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
           <ActionButton onClick={savePersonal}>Save and continue</ActionButton>
         </div>
       </div>
@@ -502,8 +495,8 @@ export function KycVerificationFlow({
   if (step === "document") {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <CashierHeader title="Photo ID" onBack={headerBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
+        <CashierHeader title="Photo ID" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
           <div className="grid gap-4">
             <div className="grid gap-1">
               <h2 className="type-headline">Add a photo of your ID</h2>
@@ -529,27 +522,27 @@ export function KycVerificationFlow({
             {docType === "mobywatel" ? (
               <div
                 className={cn(
-                  "grid gap-3.5 rounded-card p-4 ring-1 transition-colors",
-                  frontFile ? "bg-surface-2 ring-success/30" : "bg-surface-2 ring-hairline",
+                  "grid gap-4 rounded-card p-4 transition-colors",
+                  frontFile ? "bg-surface-2 ring-1 ring-success/30" : "bg-surface-2",
                 )}
               >
                 <div className="flex items-start gap-3">
                   <span
                     className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-full ring-1",
+                      "flex size-10 shrink-0 items-center justify-center rounded-full",
                       frontFile
-                        ? "bg-success-surface text-success ring-success/20"
-                        : "bg-surface-3 text-foreground ring-hairline",
+                        ? "bg-success-surface text-success"
+                        : "bg-surface-3 text-foreground",
                     )}
                     aria-hidden="true"
                   >
                     {frontFile ? <Check className="size-5" strokeWidth={2.5} /> : <Smartphone className="size-5" />}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[15px] font-medium leading-5 text-foreground">
+                    <p className="type-body-medium text-foreground">
                       {frontFile ? "mDowód confirmed" : "Verify with mObywatel"}
                     </p>
-                    <p className="mt-1 text-[12px] leading-4 text-muted-foreground">
+                    <p className="type-subtitle mt-0.5">
                       {frontFile
                         ? "Digital ID verified via mObywatel app · Ready to continue."
                         : "Scan the QR code in the mObywatel app to share your mDowód instantly — no document photos required."}
@@ -557,14 +550,14 @@ export function KycVerificationFlow({
                   </div>
                 </div>
                 {!frontFile ? (
-                  <button
-                    type="button"
+                  <ActionButton
+                    variant="support"
+                    size="sm"
                     onClick={() => setFrontFile("mDowód verified")}
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[var(--radius-button,999px)] bg-surface-3 px-4 text-[13px] font-medium text-foreground ring-1 ring-hairline transition-colors hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    leadingIcon={<Smartphone className="size-4 shrink-0" aria-hidden="true" />}
                   >
-                    <Smartphone className="size-4" aria-hidden="true" />
-                    <span>Open mObywatel app</span>
-                  </button>
+                    Open mObywatel app
+                  </ActionButton>
                 ) : null}
               </div>
             ) : (
@@ -609,7 +602,7 @@ export function KycVerificationFlow({
             )}
           </div>
         </div>
-        <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
+        <div className="relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
           <ActionButton disabled={!docsReady} onClick={saveDocument}>
             Save and continue
           </ActionButton>
@@ -621,10 +614,10 @@ export function KycVerificationFlow({
   if (step === "bank") {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <CashierHeader title="Bank account" onBack={headerBack} onClose={onClose} />
-        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
-          <section className="grid gap-3" aria-label="Bank account">
-            <h2 className="type-section-label px-1">
+        <CashierHeader title="Bank account" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
+        <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
+          <section className="grid gap-2" aria-label="Bank account">
+            <h2 className="type-section-label">
               Polish bank account
             </h2>
 
@@ -641,13 +634,14 @@ export function KycVerificationFlow({
 
             <FloatingInput
               id={`${idPrefix}-iban`}
+              surface="inset"
               label="Polish IBAN (PL + 26 digits)"
               value={iban}
               maxLength={28}
               onChange={(event) => setIban(formatPlIbanInput(event.target.value))}
               error={bankAttempted && !ibanValid}
               aria-invalid={bankAttempted && !ibanValid}
-              inputClassName="bg-surface-2 font-mono uppercase tabular-nums"
+              inputClassName="font-mono uppercase tabular-nums"
             />
 
             {bankAttempted && !bankValid ? (
@@ -663,7 +657,7 @@ export function KycVerificationFlow({
             )}
           </section>
         </div>
-        <div className="shrink-0 border-t border-hairline bg-background/80 px-5 pb-6 pt-3 backdrop-blur-xl">
+        <div className="relative z-10 shrink-0 border-t border-hairline bg-background/85 px-5 pb-6 pt-3 backdrop-blur-xl">
           <ActionButton onClick={saveBank}>Save and continue</ActionButton>
         </div>
       </div>
@@ -672,18 +666,17 @@ export function KycVerificationFlow({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <CashierHeader title="Verify your identity" onBack={headerBack} onClose={onClose} />
-      <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4 pt-5">
+      <CashierHeader title="Verify your identity" titleRef={headingRef} onBack={headerBack} onClose={onClose} />
+      <div className="cashier-push min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pb-4">
         <div className="grid gap-4">
-          <div className="grid gap-2.5 rounded-card border border-hairline bg-surface-1 px-4 py-3.5">
-            <div className="flex items-center justify-between gap-2 text-[12px] leading-4">
-              <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+          <div className="grid gap-2 px-1">
+            <div className="flex items-center justify-between gap-2 text-[13px] leading-[18px]">
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <Clock className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
                 <span>Takes about 2 minutes</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground tabular-nums ring-1 ring-hairline">
-                <span className="font-semibold text-foreground">{completedCount}</span>
-                <span>of 3 completed</span>
+              <span className="font-medium text-muted-foreground tabular-nums">
+                <span className="font-semibold text-foreground">{completedCount}</span> of 3 completed
               </span>
             </div>
             <div
@@ -696,17 +689,12 @@ export function KycVerificationFlow({
             >
               {[0, 1, 2].map((index) => {
                 const isDone = index < completedCount
-                const isNext = index === completedCount
                 return (
                   <span
                     key={index}
                     className={cn(
                       "h-1.5 rounded-full transition-colors duration-300",
-                      isDone
-                        ? "bg-primary"
-                        : isNext
-                          ? "bg-primary/25"
-                          : "bg-surface-3",
+                      isDone ? "bg-primary" : "bg-surface-3",
                     )}
                   />
                 )
@@ -715,63 +703,63 @@ export function KycVerificationFlow({
           </div>
 
           <section aria-labelledby={`${idPrefix}-steps-title`} className="grid gap-2">
-            <h2 id={`${idPrefix}-steps-title`} className="type-section-label px-1">
+            <h2 id={`${idPrefix}-steps-title`} className="type-section-label">
               Verification steps
             </h2>
             <div
               role="group"
               aria-labelledby={`${idPrefix}-steps-title`}
-              className="divide-y divide-hairline overflow-hidden rounded-card bg-surface-2 ring-1 ring-hairline"
+              className="grid gap-2"
             >
             <button
               type="button"
               onClick={() => setStep("personal")}
-              className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-3/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-surface-3"
+              className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
             >
               <StepIconCircle done={personalDone} Icon={User} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium leading-5">Personal details & PESEL</span>
-                <span className="mt-0.5 block truncate text-[12px] leading-4 text-muted-foreground">
+                <span className="type-body-medium block text-foreground">Personal details & PESEL</span>
+                <span className="type-subtitle mt-0.5 block truncate">
                   {personalDone ? `${normalizedName} · ${maskPesel(peselDigits)}` : "Legal name and 11-digit PESEL"}
                 </span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => setStep("document")}
-              className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-3/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-surface-3"
+              className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
             >
               <StepIconCircle done={documentDone} Icon={IdCard} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium leading-5">Photo ID</span>
-                <span className="mt-0.5 block truncate text-[12px] leading-4 text-muted-foreground">
+                <span className="type-body-medium block text-foreground">Photo ID</span>
+                <span className="type-subtitle mt-0.5 block truncate">
                   {documentDone
                     ? docType === "mobywatel"
                       ? "mObywatel (mDowód) · Verified"
                       : docType === "passport"
                         ? "Passport · Photo added"
                         : `${DOC_LABELS[docType]} · Front & back added`
-                    : "Polish ID, mObywatel, residence card, or passport"}
+                    : "Polish ID, mObywatel, or passport"}
                 </span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => setStep("bank")}
-              className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-3/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-surface-3"
+              className="group flex w-full items-center gap-3 rounded-card bg-surface-2 px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-3/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:bg-surface-3"
             >
               <StepIconCircle done={bankDone} Icon={Landmark} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium leading-5">Polish bank account</span>
-                <span className="mt-0.5 block truncate text-[12px] leading-4 text-muted-foreground">
+                <span className="type-body-medium block text-foreground">Polish bank account</span>
+                <span className="type-subtitle mt-0.5 block truncate">
                   {bankDone ? `${bankName} · ${maskIban(iban)}` : "Your own PL IBAN for payouts"}
                 </span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+              <ChevronRight className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-primary" aria-hidden="true" />
             </button>
           </div>
           <p className="px-1 text-[12px] leading-4 text-muted-foreground">

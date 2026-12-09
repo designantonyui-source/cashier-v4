@@ -1,7 +1,6 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Bitcoin,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -11,7 +10,6 @@ import {
   CircleDollarSign,
   CircleX,
   Clock,
-  Coins,
   Copy,
   CreditCard,
   Delete,
@@ -71,8 +69,6 @@ export const PaymentIcons = {
   card: CreditCard,
   bank: Landmark,
   wallet: Wallet,
-  bitcoin: Bitcoin,
-  coins: Coins,
   dollar: CircleDollarSign,
 } as const satisfies Record<string, LucideIcon>
 
@@ -109,8 +105,6 @@ export const AllIcons: { name: string; Icon: LucideIcon; category: string }[] = 
   { name: "CreditCard", Icon: CreditCard, category: "Payment" },
   { name: "Landmark", Icon: Landmark, category: "Payment" },
   { name: "Wallet", Icon: Wallet, category: "Payment" },
-  { name: "Bitcoin", Icon: Bitcoin, category: "Payment" },
-  { name: "Coins", Icon: Coins, category: "Payment" },
   { name: "CircleDollarSign", Icon: CircleDollarSign, category: "Payment" },
   // Content
   { name: "History", Icon: History, category: "Content" },

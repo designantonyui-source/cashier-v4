@@ -3,14 +3,14 @@ import { useState, type ComponentProps } from "react";
 import App from "@/App";
 import { bankDepositTransaction, depositTransaction, withdrawalTransaction } from "./cashier-fixtures";
 
-const meta = { title: "Flows/Withdrawal", component: App, render: (args) => <App key={JSON.stringify(args)} {...args} />, parameters: { layout: "fullscreen" } } satisfies Meta<typeof App>;
+const meta = { title: "Templates/Withdrawal", component: App, render: (args) => <App key={JSON.stringify(args)} {...args} />, parameters: { layout: "fullscreen" } } satisfies Meta<typeof App>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 function WithdrawalSupportStory(props: ComponentProps<typeof App>) {
   const [reference, setReference] = useState<string | null>(null)
   return <>
-    <div className={reference ? "hidden" : undefined}><App {...props} onContactSupport={(context) => setReference(context.kind === "fiat" ? context.transaction.reference : context.asset)} /></div>
+    <div className={reference ? "hidden" : undefined}><App {...props} onContactSupport={(context) => setReference(context.transaction.reference)} /></div>
     {reference && <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-4 text-foreground"><h1>Support destination</h1><p>{reference}</p><button type="button" onClick={() => setReference(null)}>Back to cashier</button></main>}
   </>
 }
@@ -36,7 +36,26 @@ export const WithdrawalLowBalance: Story = { args: { initialMode: 'withdrawal', 
 export const WithdrawalBank: Story = { args: { initialMode: 'withdrawal', initialMethod: 'bank-transfer', initialTransactions: [bankDepositTransaction] }, parameters: { docs: { description: { story: 'Same-method payout: the bank used for the deposit is the saved destination. The destination is named before the amount.' } } } }
 export const WithdrawalCard: Story = { args: { initialMode: 'withdrawal', initialMethod: 'card', initialTransactions: [depositTransaction] } }
 export const WithdrawalSavedCard: Story = { args: { initialMode: 'withdrawal', initialMethod: 'card', initialTransactions: [depositTransaction] }, parameters: { docs: { description: { story: 'Same-method payout: the card used for the deposit (Visa •••• 4242) is the saved destination. No CVC is collected for a payout.' } } } }
-export const WithdrawalPending: Story = { args: { initialMode: 'withdrawal', initialMethod: 'card', initialStatus: 'pending', initialTransactions: [depositTransaction, { ...withdrawalTransaction, status: 'pending' as const }] } }
+export const WithdrawalPending: Story = {
+  args: { initialMode: 'withdrawal', initialMethod: 'card', initialStatus: 'pending', initialTransactions: [depositTransaction, { ...withdrawalTransaction, status: 'pending' as const }] },
+  render: (args) => (
+    <App
+      {...args}
+      onCheckCancelDeposit={async (transaction) => ({ ...transaction, cancelable: true, chargeState: "not_charged" })}
+      onCancelDeposit={async () => {
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        return true
+      }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: 'Every withdrawal status screen carries the same footer pair — Cancel first, Contact support second. A pending payout cancels for real here; a sent one reports that it can no longer be stopped.',
+      },
+    },
+  },
+}
 export const WithdrawalSuccess: Story = { args: { initialMode: 'withdrawal', initialMethod: 'card', initialStatus: 'success', initialTransactions: [depositTransaction, withdrawalTransaction] } }
 export const WithdrawalFailed: Story = { args: { initialMode: 'withdrawal', initialMethod: 'card', initialStatus: 'failed', initialTransactions: [depositTransaction, { ...withdrawalTransaction, status: 'failed' as const }] } }
 export const WithdrawalCardDeclined: Story = { args: { initialMode: 'withdrawal', initialMethod: 'card', initialStatus: 'failed', initialTransactions: [depositTransaction, { ...withdrawalTransaction, status: 'failed' as const, declineReason: 'card' as const }] }, parameters: { docs: { description: { story: 'A declined card offers a different destination, not a retry of the same one.' } } } }

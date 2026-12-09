@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plus icon set</title>
+<style>
+  :root {
+    --canvas: #F3F4F8;
+    --card: #FFFFFF;
+    --ink: #18181B;
+    --muted: #71717A;
+    --faint: #A1A1AA;
+    --hair: #E4E4E7;
+    --primary: #7C3AED;
+    --well: #F4F4F5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 32px 64px;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.dark {
+    --canvas: #0A0A0C;
+    --card: #18181B;
+    --ink: #F4F4F5;
+    --muted: #A1A1AA;
+    --faint: #71717A;
+    --hair: #27272A;
+    --well: #27272A;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.03em; font-weight: 650; }
+  .sub { color: var(--muted); font-size: 13px; }
+  button {
+    font: inherit; font-size: 12px; font-weight: 600; color: var(--ink);
+    background: var(--card); border: 1px solid var(--hair); border-radius: 999px;
+    padding: 9px 16px; cursor: pointer;
+  }
+  h2 {
+    margin: 36px 0 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--muted);
+  }
+  h2 span { color: var(--faint); font-weight: 500; letter-spacing: 0.02em; text-transform: none; margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--hair); border-radius: 16px;
+    padding: 22px 18px 18px; min-height: 180px; display: flex; flex-direction: column;
+  }
+  .art { height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .art svg { width: 68px; height: 68px; display: block; }
+  .name { font-size: 13px; font-weight: 650; letter-spacing: -0.01em; }
+  .desc { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .tag {
+    margin-top: auto; padding-top: 12px; font-size: 10px; font-weight: 650;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint);
+  }
+  .small { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .small .chip {
+    display: flex; align-items: center; gap: 8px; background: var(--card);
+    border: 1px solid var(--hair); border-radius: 999px; padding: 8px 14px 8px 10px;
+    font-size: 11px; color: var(--muted);
+  }
+  .small svg { width: 20px; height: 20px; display: block; }
+  footer { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--hair); font-size: 11px; color: var(--faint); }
+  @media (max-width: 820px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Plus icon set</h1>
+      <div class="sub">Twelve directions on one “+” — brand marks and functional actions.</div>
+    </div>
+    <button id="theme" type="button">Switch to dark surface</button>
+  </header>
+
+  <h2>Brand marks <span>gradient disc / identity</span></h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Skew Slab">
+          <defs>
+            <linearGradient id="g-skew" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5409B"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient>
+            <clipPath id="c-skew"><circle cx="32" cy="32" r="32"/></clipPath>
+          </defs>
+          <circle cx="32" cy="32" r="32" fill="url(#g-skew)"/>
+          <g clip-path="url(#c-skew)" transform="rotate(-12 32 32)" fill="#fff">
+            <rect x="27" y="6" width="10" height="52"/><rect x="6" y="27" width="52" height="10"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">01 · Skew Slab</div>
+      <div class="desc">Reference direction. Parallelogram bars knocked out of a gradient disc.</div>
+      <div class="tag">Primary mark</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Orbit Plus">
+          <defs><linearGradient id="g-orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5409B"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient></defs>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="url(#g-orbit)" stroke-width="8" stroke-linecap="round" stroke-dasharray="152 12" transform="rotate(-90 32 32)"/>
+          <g transform="rotate(-12 32 32)" fill="var(--primary)"><rect x="29" y="15" width="6" height="34" rx="1"/><rect x="15" y="29" width="34" height="6" rx="1"/></g>
+        </svg>
+      </div>
+      <div class="name">02 · Orbit Plus</div>
+      <div class="desc">Open ring around the mark. Suggests a network or token in motion.</div>
+      <div class="tag">Secondary mark</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Split Gradient">
+          <defs><linearGradient id="g-split-v" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F5409B"/><stop offset="1" stop-color="#FF6BA8"/></linearGradient></defs>
+          <g transform="rotate(-12 32 32)">
+            <rect x="24" y="6" width="10" height="52" fill="url(#g-split-v)"/>
+            <rect x="6" y="24" width="52" height="10" fill="#8A2BE2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">03 · Split Gradient</div>
+      <div class="desc">Disc removed. Vertical bar magenta, horizontal bar violet.</div>
+      <div class="tag">Light / dark safe</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Folded Plus">
+          <defs>
+            <linearGradient id="g-fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5409B"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient>
+          </defs>
+          <g transform="rotate(-12 32 32)">
+            <path d="M27 6h10v21H27z" fill="url(#g-fold)"/>
+            <path d="M37 27h21v10H37z" fill="#9B34E6" opacity=".85"/>
+            <path d="M27 37h10v21H27z" fill="#7C2AD4" opacity=".9"/>
+            <path d="M6 27h21v10H6z" fill="#E5429A" opacity=".9"/>
+            <path d="M32 27l5 5-5 5-5-5z" fill="#5B21B6" opacity=".55"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">04 · Folded Plus</div>
+      <div class="desc">Four ribbon arms overlapping at a centre fold. Depth without drop shadows.</div>
+      <div class="tag">Editorial</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Notch Cross">
+          <g fill="var(--primary)">
+            <rect x="29" y="8" width="6" height="17" rx="1"/>
+            <rect x="29" y="39" width="6" height="17" rx="1"/>
+            <rect x="8" y="29" width="17" height="6" rx="1"/>
+            <rect x="39" y="29" width="17" height="6" rx="1"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">05 · Notch Cross</div>
+      <div class="desc">Four detached arms with a square gap at the intersection.</div>
+      <div class="tag">Help / support</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Spark Plus">
+          <defs><linearGradient id="g-spark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5409B"/><stop offset="1" stop-color="#8A2BE2"/></linearGradient></defs>
+          <path d="M32 6 C33.5 22 42 30.5 58 32 C42 33.5 33.5 42 32 58 C30.5 42 22 33.5 6 32 C22 30.5 30.5 22 32 6 Z" fill="url(#g-spark)"/>
+        </svg>
+      </div>
+      <div class="name">06 · Spark Plus</div>
+      <div class="desc">Tapered arms, four-point sparkle. Celebratory rather than financial.</div>
+      <div class="tag">Success only</div>
+    </div>
+
+  </div>
+
+  <h2>Functional actions <span>size 20–24 · currentColor · no gradient</span></h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Soft Round">
+          <path d="M32 15v34M15 32h34" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="name">07 · Soft Round</div>
+      <div class="desc">Rounded-cap workhorse. Add method, add funds, add another.</div>
+      <div class="tag">Everyday</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Stacked Plus">
+          <g fill="none" stroke-width="4" stroke-linecap="round">
+            <path d="M36 16v30M21 31h30" stroke="var(--faint)"/>
+            <path d="M28 18v28M14 32h28" stroke="currentColor"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">08 · Stacked Plus</div>
+      <div class="desc">Two offset outlines. Add multiple, add another amount.</div>
+      <div class="tag">24px and up</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Preset Plus">
+          <rect x="8" y="8" width="48" height="48" rx="14" fill="var(--well)"/>
+          <path d="M32 21v22M21 32h22" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="name">09 · Preset Plus</div>
+      <div class="desc">Plus inside a rounded well, aligned to the 56px control grid.</div>
+      <div class="tag">Quick amount</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Bracket Plus">
+          <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 26V14h12"/><path d="M38 14h12v12"/>
+            <path d="M50 38v12H38"/><path d="M26 50H14V38"/>
+          </g>
+        </svg>
+      </div>
+      <div class="name">10 · Bracket Plus</div>
+      <div class="desc">Corner brackets; negative space forms the plus. Show details.</div>
+      <div class="tag">Expand</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Chain Plus">
+          <g fill="none" stroke="currentColor" stroke-width="3">
+            <rect x="27" y="8" width="10" height="48" rx="5"/>
+            <rect x="8" y="27" width="48" height="10" rx="5"/>
+          </g>
+          <circle cx="32" cy="32" r="6" fill="var(--card)" stroke="currentColor" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="name">11 · Chain Plus</div>
+      <div class="desc">Two interlocking capsules. Deposit / on-ramp specific.</div>
+      <div class="tag">24px and up</div>
+    </div>
+
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Dashed Circle Plus">
+          <circle cx="32" cy="32" r="23" fill="none" stroke="var(--faint)" stroke-width="2" stroke-dasharray="3 5"/>
+          <path d="M32 20v24M20 32h24" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="name">12 · Dashed Circle Plus</div>
+      <div class="desc">Dotted boundary signals optional. Fees, promo, add-on.</div>
+      <div class="tag">Optional</div>
+    </div>
+
+  </div>
+
+  <h2>Legibility check <span>rendered at 20px</span></h2>
+  <div class="small">
+    <div class="chip"><svg viewBox="0 0 64 64"><path d="M32 15v34M15 32h34" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>Soft Round</div>
+    <div class="chip"><svg viewBox="0 0 64 64"><g transform="rotate(-12 32 32)"><rect x="24" y="6" width="10" height="52" fill="#F5409B"/><rect x="6" y="24" width="52" height="10" fill="#8A2BE2"/></g></svg>Split Gradient</div>
+    <div class="chip"><svg viewBox="0 0 64 64"><g fill="var(--primary)"><rect x="29" y="8" width="6" height="17" rx="1"/><rect x="29" y="39" width="6" height="17" rx="1"/><rect x="8" y="29" width="17" height="6" rx="1"/><rect x="39" y="29" width="17" height="6" rx="1"/></g></svg>Notch Cross</div>
+    <div class="chip"><svg viewBox="0 0 64 64"><path d="M32 6 C33.5 22 42 30.5 58 32 C42 33.5 33.5 42 32 58 C30.5 42 22 33.5 6 32 C22 30.5 30.5 22 32 6 Z" fill="#8A2BE2"/></svg>Spark Plus</div>
+    <div class="chip"><svg viewBox="0 0 64 64"><g fill="none" stroke-width="4" stroke-linecap="round"><path d="M36 16v30M21 31h30" stroke="var(--faint)"/><path d="M28 18v28M14 32h28" stroke="currentColor"/></g></svg>Stacked Plus</div>
+  </div>
+
+  <footer>Functional icons use currentColor and DS tokens, so they adapt to light .cashier-paper and dark .cashier-ds. Brand marks keep the gradient.</footer>
+</div>
+<script>
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = document.body.classList.toggle('dark');
+    this.textContent = dark ? 'Switch to light surface' : 'Switch to dark surface';
+  });
+</script>
+</body>
+</html>

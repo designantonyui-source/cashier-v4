@@ -1,8 +1,8 @@
 # Multi-Rail Cashier — Interactive Payments & Design System
 
-An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v4, Base UI / shadcn, and Storybook**. Designed and engineered to explore the full complexity of regulated fintech/iGaming payments in Poland (PLN) alongside crypto rails—covering **46 interactive scenarios** across Deposit, Deposit Outcomes, Closed-Loop Withdrawals, KYC Verification, and Transaction History.
+An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v4, Base UI / shadcn, and Storybook**. Designed and engineered to explore the full complexity of Polish regulated fiat payments (MF-licensed PLN)—covering **46 interactive scenarios** across Deposit, Deposit Outcomes, Closed-Loop Withdrawals, PL IBAN KYC Verification, and Transaction History.
 
-> **Note:** Payment states, balances, fees, limits, and illustrative crypto addresses/QR codes are simulated locally for interactive inspection. In production, availability, quotes, limits, and payment credentials must be supplied by the payment service provider (PSP).
+> **Note:** Payment states, balances, fees, and limits are simulated locally for interactive inspection. In production, availability, quotes, limits, and payment credentials must be supplied by the payment service provider (PSP).
 
 ---
 
@@ -10,9 +10,9 @@ An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v
 
 - **46 Interactive Scenarios (URL-Shareable Explorer):** Deep-link directly to any state, theme, viewport width (`375px`, `560px`), or mobile OS (`iOS` / `Android`) via query parameters (`?scenario=deposit-blik&theme=dark&width=560&os=ios`).
 - **Portfolio Embed Mode:** Append `?embed=1` (with optional `&switcher=1` for featured flow tabs or `&controls=0` for frameless capture) to embed the live widget cleanly inside a case study or documentation page.
-- **Localized Polish Payment Rails + Crypto:** BLIK 6-digit flow, Przelewy24, Apple Pay (iOS), Google Pay (Android), Visa/Mastercard, Trustly, Bank Transfer, Express Elixir, Paysafecard, PayPal/Skrill/Neteller, and Crypto as a peer choice.
-- **Closed-Loop AML & Compliance Flows:** Withdrawal eligibility driven by region and prior deposit history, pending withdrawal bars (cancelable vs. locked), active bonus/wagering transparency, deposit limits, 18+ / PCI-DSS trust cues, and a multi-step KYC verification flow.
-- **White-Label Multi-Brand Token Layer (`data-brand`):** Switch live between 4 distinct partner brands (**NovaBet**, **NordBank**, **VoltPlay**, **Aurelia**) × Dark & Light modes (**8 complete skins**)—adapting color palettes, AA contrast-safe button ink, typography (`Switzer`, `Plus Jakarta Sans`, `Space Grotesk`, `Instrument Serif`), and corner-radius geometry with zero component forks.
+- **Localized Polish Regulated Fiat Rails:** BLIK 6-digit & 1-Click flow, Przelewy24, Apple Pay (iOS), Google Pay (Android), Visa/Mastercard, Express Elixir & Standard Elixir bank payouts, plus PL IBAN KYC verification.
+- **Closed-Loop AML & Compliance Flows:** Withdrawal eligibility gated by KYC verification and own-name saved destinations in PL mode (and by region plus prior deposit history in international mode), pending withdrawal bars (cancelable vs. locked), active bonus/wagering transparency, deposit limits, a responsible-play sheet with player-protection tools (deposit limits, time-out, self-exclusion, session reminders), 18+ / PCI-DSS trust cues, and a multi-step KYC verification flow.
+- **White-Label Multi-Brand Token Layer (`data-brand`):** Switch live between 4 distinct partner brands (**NovaBet**, **NordBank**, **VoltPlay**, **Aurelia**) × Dark & Light modes (**8 complete skins**)—adapting color palettes, AA contrast-safe button ink, typography (`Inter`, `IBM Plex Sans`, `Space Grotesk`, `Instrument Serif`), and corner-radius geometry with zero component forks.
 - **Scoped Design System (`.cashier-ds`):** Reusable primitives (`CashierSurface`, `CashierHeader`, `OptionCard`, `MethodRow`, `AmountDisplay`, `SummaryList`, `StatusToast`, `ActionButton`), Dark & Light modes, and full Storybook documentation with `@storybook/addon-a11y`.
 
 ---
@@ -50,6 +50,8 @@ An end-to-end payments cashier built with **React 19, TypeScript, Tailwind CSS v
 | `switcher` | `1` | Shows compact Featured scenario tabs inside embed mode |
 | `controls` | `0` | Hides all chrome in embed mode (frameless widget / screenshot capture) |
 
+> **Embedding tip:** give the `<iframe>` `allow="clipboard-read; clipboard-write"` — otherwise the demo's *Paste BLIK code* and *Copy reference* actions are blocked by the browser's Permissions Policy and silently fail inside the embed.
+
 ---
 
 ## Local Development
@@ -68,6 +70,15 @@ pnpm storybook
 ```
 
 Open `http://localhost:6006` to inspect `Cashier/Design system`, `Cashier/Screens`, `Payment components`, and accessibility checks.
+
+The Storybook toolbar switches two globals on every cashier story:
+
+| Global | Values | Effect |
+| :--- | :--- | :--- |
+| **Theme** | `dark` \| `light` | Switches `.cashier-ds` and `.cashier-paper` scoped themes |
+| **Brand** | `novabet` \| `nordbank` \| `voltplay` \| `aurelia` | Reskins the story with the white-label token layer: palette, AA button ink, typography, and radius geometry |
+
+`Design System / White-Label Brands` renders all four partner skins side by side in both themes.
 
 ### Verification & Production Build (Vercel)
 

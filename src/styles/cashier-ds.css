@@ -18,8 +18,8 @@
 }
 
 @theme inline {
-  --font-display: var(--brand-font-display, "Switzer", "Onest Variable", -apple-system, BlinkMacSystemFont, sans-serif);
-  --font-sans: var(--brand-font-sans, "Switzer", "Onest Variable", -apple-system, BlinkMacSystemFont, sans-serif);
+  --font-display: var(--brand-font-display, "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --font-sans: var(--brand-font-sans, "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-surface-1: var(--surface-1);
@@ -27,17 +27,24 @@
   --color-surface-3: var(--surface-3);
   --color-hairline: var(--hairline);
   --color-hairline-strong: var(--hairline-strong);
+  --color-well: var(--well);
+  --color-well-strong: var(--well-strong);
   --color-accent-hover: var(--accent-hover);
   --color-accent-pressed: var(--accent-pressed);
   --color-accent-soft: var(--accent-soft);
+  --color-primary-text: var(--primary-text);
+  --color-success-solid: var(--success-solid);
   --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
   --color-danger-surface: var(--danger-surface);
+  --color-neutral-solid: var(--neutral-solid);
   --color-text-tertiary: var(--text-tertiary);
+  --color-money-secondary: var(--money-secondary);
 
   /* Unified radius ladder (brand-overridable concentric scale) */
   --radius-sheet: var(--brand-radius-sheet, 24px);
   --radius-card: var(--brand-radius-card, 16px);
-  --radius-control: var(--brand-radius-control, 12px);
+  --radius-control: var(--brand-radius-control, 16px);
   --radius-chip: var(--brand-radius-chip, 8px);
   --radius-badge: var(--brand-radius-badge, 6px);
 }
@@ -61,23 +68,32 @@
   --surface-3: #2a2a3e;
   --hairline: rgb(180 180 255 / 0.08);
   --hairline-strong: rgb(180 180 255 / 0.14);
+  /* Inset well for controls inside a card: a fill at rest; the DS selection
+     line appears only while the control is active. */
+  --well: rgb(255 255 255 / 0.05);
+  --well-strong: rgb(255 255 255 / 0.08);
 
   /* Text */
   --muted-foreground: #a1a1aa;
   --text-tertiary: #71717a;
+  /* Quiet parts of hero money (decimals + currency): colour-only step back */
+  --money-secondary: #a1a1aa;
 
-  /* Action — electric violet accent + Figma button tokens */
-  --primary: #8b5cf6;
+  /* Action — electric blue accent + Figma button tokens */
+  --primary: #006eff;
+  /* Blue that keeps AA on the blue selection tints (a lighter tint in
+     dark, a darker one in light). `text-primary` stays the raw accent. */
+  --primary-text: #7cb8ff;
   --primary-foreground: #ffffff;
-  --accent-hover: #a78bfa;
-  --accent-pressed: #7c3aed;
-  --accent-soft: rgb(139 92 246 / 0.18);
+  --accent-hover: #3385ff;
+  --accent-pressed: #0053d6;
+  --accent-soft: rgb(0 110 255 / 0.18);
   --accent: var(--surface-2);
   --accent-foreground: var(--foreground);
 
-  /* Button tokens (Brand electric violet AA 5.7:1 + cool indigo-slate secondary) */
-  --button-bg-primary: #7c3aed;
-  --button-bg-primary-hover: #8b5cf6;
+  /* Button tokens (Brand electric blue, solid fill #006EFF) */
+  --button-bg-primary: #006eff;
+  --button-bg-primary-hover: #0053d6;
   --button-text-primary: #ffffff;
   --button-bg-secondary: #242538;
   --button-bg-secondary-hover: #2e3047;
@@ -90,26 +106,35 @@
   --muted: var(--surface-2);
   --border: var(--hairline);
   --input: var(--hairline-strong);
-  --ring: #8b5cf6;
+  --ring: #006eff;
 
-  /* Status — fresh mint #55C776, bright amber, coral rose */
-  --success: #55c776;
-  --fee-free: #55c776;
-  --success-surface: rgb(85 199 118 / 0.14);
-  --warning: #ffaa33;
-  --warning-surface: rgb(255 170 51 / 0.14);
-  --destructive: #ff5c77;
-  --danger: #ff5c77;
-  --danger-surface: rgb(255 92 119 / 0.14);
+  /* Status — fresh luminous emerald, amber, coral-rose */
+  --success: #34d399;
+  --success-solid: #10b981;
+  --fee-free: var(--success);
+  --success-surface: rgb(52 211 153 / 0.14);
+  --warning: #fbbf24;
+  --warning-surface: rgb(251 191 36 / 0.14);
+  --warning-solid: #f97316;
+  --danger: #fb7185;
+  --danger-solid: #f43f5e;
+  --destructive: var(--danger);
+  --danger-surface: rgb(244 63 94 / 0.15);
   --error-surface: var(--danger-surface);
+  --neutral-solid: #6b7280;
 
   --radius: 1rem;
   --header-btn-bg: rgb(255 255 255 / 0.08);
   --header-btn-bg-hover: rgb(255 255 255 / 0.14);
   --surface-glow: none;
   --surface-shadow: 0 40px 100px -32px rgb(0 0 0 / 0.9);
+  --toast-shadow: 0 16px 48px rgb(0 0 0 / 0.55);
   --shadow-soft: 0 2px 5px 0 rgb(33 34 36 / 0.17);
   --shadow-medium: 0 8px 24px -6px rgb(33 34 36 / 0.22);
+  /* Unified elevation ladder — every shadow in the widget reads one of these. */
+  --shadow-sheet: 0 -20px 60px rgb(0 0 0 / 0.55);
+  --shadow-popover: 0 16px 48px rgb(0 0 0 / 0.55);
+  --shadow-scrim: 0 -6px 20px rgb(0 0 0 / 0.28);
 
   /* Typography weight tokens */
   --weight-regular: 400;
@@ -141,39 +166,49 @@
   /* Base — white canvas, unified zinc ink palette (#18181B / #71717A / #A1A1AA) */
   --background: #ffffff;
   --foreground: #18181b;
-  --card: #f5f7f9;
+  --card: #f4f7fa;
   --card-foreground: #18181b;
   --popover: #ffffff;
   --popover-foreground: #18181b;
 
   /* Surfaces */
   --surface-1: #ffffff;
-  --surface-2: #f5f7f9;
-  --surface-3: #e9edf1;
-  --hairline: rgb(24 24 27 / 0.08);
-  --hairline-strong: rgb(24 24 27 / 0.16);
+  --surface-2: #f4f7fa;
+  --surface-3: #e9eff5;
+  --hairline: rgb(24 24 27 / 0.06);
+  --hairline-strong: rgb(24 24 27 / 0.14);
+  /* Inset well for controls inside a card: a translucent ink overlay so the
+     well reads as an inset on ANY parent surface. A flat #f4f7fa value would
+     vanish on surface-2 cards (#f4f7fa) — pills and chip tracks would render
+     with no visible fill. */
+  --well: rgb(24 24 27 / 0.05);
+  --well-strong: rgb(24 24 27 / 0.09);
 
   /* Text */
   --muted-foreground: #71717a;
   --text-tertiary: #a1a1aa;
+  /* Quiet parts of hero money (decimals + currency): cool-blue gray, hue 210 */
+  --money-secondary: #c6c9cc;
 
-  /* Action — electric violet accent + Figma Light button tokens */
-  --primary: #8b5cf6;
+  /* Action — electric blue accent + Figma Light button tokens */
+  --primary: #006eff;
+  /* Blue that keeps AA on the blue selection tints. */
+  --primary-text: #0053d6;
   --primary-foreground: #ffffff;
-  --accent-hover: #7c3aed;
-  --accent-pressed: #6d28d9;
-  --accent-soft: rgb(139 92 246 / 0.12);
+  --accent-hover: #006eff;
+  --accent-pressed: #0053d6;
+  --accent-soft: rgb(0 110 255 / 0.12);
   --accent: var(--surface-2);
   --accent-foreground: var(--foreground);
 
-  /* Button tokens (Brand electric violet AA 5.7:1 + crisp cool-gray secondary) */
-  --button-bg-primary: #7c3aed;
-  --button-bg-primary-hover: #6d28d9;
+  /* Button tokens (Brand electric blue, solid fill #006EFF) */
+  --button-bg-primary: #006eff;
+  --button-bg-primary-hover: #0053d6;
   --button-text-primary: #ffffff;
-  --button-bg-secondary: #eff1f6;
-  --button-bg-secondary-hover: #e5e8f0;
+  --button-bg-secondary: #eff3f7;
+  --button-bg-secondary-hover: #e9eff5;
   --button-text-secondary: #18181b;
-  --button-bg-disabled: #f3f4f8;
+  --button-bg-disabled: #f4f7fa;
 
   /* Supporting shadcn tokens */
   --secondary: var(--surface-2);
@@ -181,26 +216,35 @@
   --muted: var(--surface-2);
   --border: var(--hairline);
   --input: var(--hairline-strong);
-  --ring: #8b5cf6;
+  --ring: #006eff;
 
-  /* Status — #55C776 hue-matched fresh mint + warm amber + crisp coral-crimson */
-  --success: #1f9d49;
-  --fee-free: #1f9d49;
-  --success-surface: rgb(85 199 118 / 0.16);
-  --warning: #cc6d00;
-  --warning-surface: rgb(255 170 51 / 0.16);
-  --destructive: #e12d4e;
-  --danger: #e12d4e;
-  --danger-surface: rgb(255 92 119 / 0.14);
+  /* Status — fresh emerald, amber, rose-coral (ink >= 4.5:1 AA, vivid solid badges) */
+  --success: #0b8756;
+  --success-solid: #16a34a;
+  --fee-free: var(--success);
+  --success-surface: rgb(22 163 74 / 0.12);
+  --warning: #b85d00;
+  --warning-surface: rgb(249 115 22 / 0.12);
+  --warning-solid: #f97316;
+  --danger: #e11d48;
+  --danger-solid: #f43f5e;
+  --destructive: var(--danger);
+  --danger-surface: rgb(244 63 94 / 0.11);
   --error-surface: var(--danger-surface);
+  --neutral-solid: #64748b;
 
   --radius: 1rem;
   --header-btn-bg: rgb(255 255 255 / 0.8);
   --header-btn-bg-hover: rgb(255 255 255 / 0.96);
   --surface-glow: none;
   --surface-shadow: 0 24px 64px -24px rgb(13 13 20 / 0.18);
-  --shadow-soft: 0 2px 5px 0 rgb(33 34 36 / 0.17);
+  --toast-shadow: 0 12px 32px -8px rgb(13 13 20 / 0.18);
+  --shadow-soft: 0 1px 2px 0 rgb(13 13 20 / 0.05), 0 2px 6px -1px rgb(13 13 20 / 0.07);
   --shadow-medium: 0 4px 16px -4px rgb(13 13 20 / 0.08);
+  /* Unified elevation ladder — every shadow in the widget reads one of these. */
+  --shadow-sheet: 0 -12px 40px rgb(13 13 20 / 0.12);
+  --shadow-popover: 0 10px 28px rgb(13 13 20 / 0.12);
+  --shadow-scrim: 0 -6px 24px rgb(13 13 20 / 0.07);
 
   /* Light-surface optical weights */
   --weight-regular: 400;
@@ -222,7 +266,7 @@
   font-family: var(--font-display);
   font-size: clamp(42px, 12vw, 56px);
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -231,7 +275,7 @@
   font-family: var(--font-display);
   font-size: 34px;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   font-weight: 600;
   font-variant-numeric: proportional-nums lining-nums;
 }
@@ -239,50 +283,50 @@
 @utility type-title {
   font-size: 20px;
   line-height: 26px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   font-weight: 600;
   text-wrap: balance;
 }
 
 @utility type-headline {
-  font-size: 16px;
+  font-size: 17px;
   line-height: 22px;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   font-weight: 600;
 }
 
 @utility type-body {
   font-size: 15px;
   line-height: 20px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.006em;
   font-weight: 400;
 }
 
 @utility type-body-medium {
   font-size: 15px;
   line-height: 20px;
-  letter-spacing: -0.015em;
-  font-weight: 600;
+  letter-spacing: -0.006em;
+  font-weight: 500;
 }
 
 @utility type-subhead {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.006em;
   font-weight: 400;
 }
 
 @utility type-subhead-medium {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
-  letter-spacing: -0.01em;
-  font-weight: 600;
+  letter-spacing: -0.006em;
+  font-weight: 500;
 }
 
 @utility type-section-label {
   font-size: 13px;
   line-height: 18px;
-  letter-spacing: -0.005em;
+  letter-spacing: 0em;
   font-weight: 500;
   color: var(--muted-foreground);
 }
@@ -333,6 +377,21 @@
   font-feature-settings: "zero" 1, "tnum" 1;
 }
 
+/* Weight remap — Tailwind weight utilities inside the cashier scope read from
+   the DS weight tokens so the +1 notch shift applies to the whole scope. */
+.cashier-ds .font-normal,
+.cashier-paper .font-normal {
+  font-weight: var(--weight-regular);
+}
+.cashier-ds .font-medium,
+.cashier-paper .font-medium {
+  font-weight: var(--weight-medium);
+}
+.cashier-ds .font-semibold,
+.cashier-paper .font-semibold {
+  font-weight: var(--weight-semibold);
+}
+
 .cashier-paper ::selection {
   background: var(--primary);
   color: var(--primary-foreground);
@@ -344,25 +403,15 @@
 
 .cashier-ds *,
 .cashier-paper * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--hairline-strong) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .cashier-ds *::-webkit-scrollbar,
 .cashier-paper *::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.cashier-ds *::-webkit-scrollbar-track,
-.cashier-paper *::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.cashier-ds *::-webkit-scrollbar-thumb,
-.cashier-paper *::-webkit-scrollbar-thumb {
-  background: var(--hairline-strong);
-  border-radius: 9999px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -410,6 +459,10 @@
 }
 
 .cashier-push {
+  /* Single header→content rule (iOS-style): every screen's first element sits
+     exactly --header-gap below the header hairline. Owned here so per-screen
+     pt-* utilities can't make it drift. */
+  padding-block-start: var(--header-gap, 16px);
   animation: cashier-push-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -436,7 +489,7 @@
   right: 0;
   top: 0;
   height: 1px;
-  background: #f1f3f5;
+  background: var(--hairline);
   pointer-events: none;
 }
 

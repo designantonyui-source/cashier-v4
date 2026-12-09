@@ -14,9 +14,7 @@ function SupportDestinationStory(props: ComponentProps<typeof App>) {
           <div className="grid w-full max-w-sm gap-3 rounded-xl border border-border bg-card p-5">
             <h1 className="text-base font-semibold">Support destination</h1>
             <p className="text-sm text-muted-foreground">
-              {context.kind === "fiat"
-                ? `${context.transaction.method} · ${context.transaction.reference}`
-                : `${context.asset} · ${context.network}`}
+              {context.transaction.method} · {context.transaction.reference}
             </p>
             <button
               type="button"
@@ -33,16 +31,17 @@ function SupportDestinationStory(props: ComponentProps<typeof App>) {
 }
 
 const meta = {
-  title: "Flows/Deposit Outcomes",
+  title: "Templates/Deposit Outcomes",
   component: App,
   render: (args) => <App key={JSON.stringify(args)} {...args} />,
+  args: { initialBalance: 700 },
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof App>
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const BlikAwaitingConfirmation: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
+  args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   parameters: {
     docs: {
       description: {
@@ -53,7 +52,6 @@ export const BlikAwaitingConfirmation: Story = {
 }
 export const BlikDelayed: Story = {
   args: {
-    initialCategory: "fiat",
     initialMethod: "blik",
     initialStatus: "pending",
     initialDelayed: true,
@@ -79,7 +77,7 @@ export const BlikDelayed: Story = {
   },
 }
 export const BlikDelayedWithSupport: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialDelayed: true },
+  args: { initialMethod: "blik", initialStatus: "pending", initialDelayed: true },
   render: (args) => <SupportDestinationStory {...args} />,
   parameters: {
     docs: {
@@ -90,7 +88,7 @@ export const BlikDelayedWithSupport: Story = {
   },
 }
 export const BlikCancellation: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
+  args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
       {...args}
@@ -110,7 +108,7 @@ export const BlikCancellation: Story = {
   },
 }
 export const BlikCancellationRejected: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
+  args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
       {...args}
@@ -123,7 +121,7 @@ export const BlikCancellationRejected: Story = {
   ),
 }
 export const BlikCancellationUnavailable: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
+  args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
       {...args}
@@ -133,7 +131,7 @@ export const BlikCancellationUnavailable: Story = {
   ),
 }
 export const BlikConfirmedDuringCancellationCheck: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
+  args: { initialMethod: "blik", initialStatus: "pending", initialChargeState: "not_charged" },
   render: (args) => (
     <App
       {...args}
@@ -148,14 +146,13 @@ export const BlikConfirmedDuringCancellationCheck: Story = {
   ),
 }
 export const BlikSuccessful: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "success" },
+  args: { initialMethod: "blik", initialStatus: "success" },
 }
 export const BlikFailed: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed" },
+  args: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "failed" },
 }
 export const BlikFailedBank: Story = {
   args: {
-    initialCategory: "fiat",
     initialMethod: "blik",
     initialChargeState: "not_charged",
     initialStatus: "failed",
@@ -164,7 +161,6 @@ export const BlikFailedBank: Story = {
 }
 export const BlikFailedFunds: Story = {
   args: {
-    initialCategory: "fiat",
     initialMethod: "blik",
     initialChargeState: "not_charged",
     initialStatus: "failed",
@@ -172,25 +168,24 @@ export const BlikFailedFunds: Story = {
   },
 }
 export const BlikExpired: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "expired" },
+  args: { initialMethod: "blik", initialChargeState: "not_charged", initialStatus: "expired" },
 }
 export const BlikCanceled: Story = {
   args: {
-    initialCategory: "fiat",
     initialMethod: "blik",
     initialChargeState: "not_charged",
     initialStatus: "canceled",
   },
 }
 export const BlikUnknown: Story = {
-  args: { initialCategory: "fiat", initialMethod: "blik", initialStatus: "unknown" },
+  args: { initialMethod: "blik", initialStatus: "unknown" },
 }
 export const CardAwaitingConfirmation: Story = {
-  args: { initialCategory: "fiat", initialMethod: "card", initialStatus: "pending" },
+  args: { initialMethod: "card", initialStatus: "pending" },
 }
 export const CardSuccessful: Story = {
-  args: { initialCategory: "fiat", initialMethod: "card", initialStatus: "success" },
+  args: { initialMethod: "card", initialStatus: "success" },
 }
 export const CardFailed: Story = {
-  args: { initialCategory: "fiat", initialMethod: "card", initialStatus: "failed" },
+  args: { initialMethod: "card", initialStatus: "failed" },
 }
